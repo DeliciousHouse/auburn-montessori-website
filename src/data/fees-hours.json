@@ -31,7 +31,7 @@
       "annualEnrollmentFee": 550,
       "annualEnrollmentFeeDue": "2026-03-05",
       "latePickupPolicy": "A late fee of $1/minute will be applied.",
-      "paymentPlanOptions": [
+      "mealPlanOptions": [
         {
           "name": "Full payment option",
           "amountPerYear": 850,
@@ -52,7 +52,7 @@
       "annualEnrollmentFee": 600,
       "annualEnrollmentFeeDue": "2026-03-05",
       "latePickupPolicy": "A late fee of $1/minute will be applied.",
-      "paymentPlanOptions": [
+      "mealPlanOptions": [
         {
           "name": "Full payment option",
           "amountPerYear": 1500,
@@ -73,7 +73,7 @@
       "annualEnrollmentFee": 700,
       "annualEnrollmentFeeDue": "2026-03-05",
       "latePickupPolicy": "A late fee of $1/minute will be applied.",
-      "paymentPlanOptions": [
+      "mealPlanOptions": [
         {
           "name": "Full payment option",
           "amountPerYear": 1500,
