@@ -1,16 +1,36 @@
-canonical: https://auburnmontessori.org
+# Auburn Montessori School - The Children's House
 
-key_pages:
-- https://auburnmontessori.org/
-- https://auburnmontessori.org/admissions
-- https://auburnmontessori.org/fees-hours
-- https://auburnmontessori.org/contact
-- https://auburnmontessori.org/programs
-- https://auburnmontessori.org/educators
-- https://auburnmontessori.org/calendar
+> Montessori school in Auburn, Alabama, with a Preschool program (also called Primary, ages 3-6) and an Elementary program (Kindergarten through 3rd Grade).
 
-nap:
-name: Auburn Montessori School - The Children's House
-address: 231 E. Drake Ave., Auburn, AL 36830, US
-phone: (334) 740-6192
-email: amstchori@gmail.com
+- Address: 231 E. Drake Ave., Auburn, AL 36830
+- Phone: 334-740-6192
+- Email: amstchori@gmail.com
+
+Tours are by appointment on weekdays. To request one, call or email the school, or use the form on the Contact page. The form only opens a pre-filled email, so the school receives nothing until the parent sends it.
+
+For current tuition and hours, use the Fees & Hours page. For current dates, use the school calendar PDF.
+
+## Prospective families
+
+- [Programs](https://auburnmontessori.org/programs/): ages, typical day, and learning areas for each program
+- [Admissions](https://auburnmontessori.org/admissions/): steps from tour to child interview to registration, and required documents
+- [Fees & Hours](https://auburnmontessori.org/fees-hours/): tuition, fees, hours, and payment policies
+- [Contact](https://auburnmontessori.org/contact/): map, phone, email, and the tour request form
+- [About](https://auburnmontessori.org/about/): philosophy, mission, vision, and Montessori approach
+- [Educators](https://auburnmontessori.org/educators/): teachers and staff
+- [Montessori Work Cycle](https://auburnmontessori.org/montessori-work-cycle/): how students spend their daily work period
+
+## Enrolled families
+
+- [School calendar (PDF)](https://auburnmontessori.org/documents/calendar.pdf): the full school-year calendar as readable text
+- [Calendar](https://auburnmontessori.org/calendar/): key dates, and the full calendar as an image
+- [Parent Resources](https://auburnmontessori.org/parent-resources/): registration, parent sign-in, and learning resources
+- [Documents](https://auburnmontessori.org/documents/): downloadable school documents
+- [Personal Belongings List](https://auburnmontessori.org/personal-belongings-list/): supplies and clothing to leave at school
+
+## Optional
+
+- [Non-Discrimination Statement](https://auburnmontessori.org/non-discrimination/)
+- [Accessibility Statement](https://auburnmontessori.org/accessibility/)
+- [Privacy Policy](https://auburnmontessori.org/privacy/)
+- [Terms of Use](https://auburnmontessori.org/terms/)
