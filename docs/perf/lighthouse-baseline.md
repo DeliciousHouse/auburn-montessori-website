@@ -42,3 +42,15 @@ Use the summary JSON files to compare:
 - `requestCount`
 
 These map to PSI-focused outcomes for render blocking, image delivery, and cache effectiveness.
+
+## 5) Check agentic browsing
+
+Score every page in the sitemap on the Agentic Browsing checks that PageSpeed shows:
+
+```bash
+node scripts/check-agentic-browsing.mjs http://127.0.0.1:4321
+```
+
+The command fails if any page fails a check. If Puppeteer cannot find Chrome, set `PUPPETEER_EXECUTABLE_PATH` to an installed one.
+
+PageSpeed can run a newer Lighthouse than this repo installs, so confirm the final score there.
