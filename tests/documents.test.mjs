@@ -21,48 +21,59 @@ const pdfStreams = async (name) => {
 const joinLetters = (text) => text.replace(/\)\s*-?[\d.]+\s*\(/g, '');
 const pdfText = async (name) => joinLetters((await pdfStreams(name)).join('\n'));
 
-const feeRows = ['Annual Meal Plan', 'Monthly tuition', 'Non Refundable Annual Enrollment Fee'];
+const feeRows = ['Full Meal Plan $50', 'Monthly tuition', 'Annual Enrollment Fee'];
 const handbookHeadings = {
-  'Part Time (3 - 4 year old rates)': 'Part Time Rates',
-  'Full Time (3 - 4 year old rates)': 'Full Time Rates',
-  'K - 3rd Grade': 'Elementary Grades Rates',
+  'Part Time (3 - 4 year old rates)': 'Part Time 3 - 4 year old Rates',
+  'Full Time (3 - 4 year old rates)': 'Full Time 3 - 4 year old Rates',
+  'K - 3rd Grade': 'K - 3 rd Grade Rates',
 };
+const dollars = (amount) => `$${amount.toLocaleString('en-US')}`;
 
 const handbookFeeTable = ([, ...streams], programs) => {
   for (const stream of streams) {
-    // shortcut: the handbook exporter clips each cell separately; revisit after a PDF layout/export change.
-    const cells = joinLetters(stream).split(/\bq\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+re\s+W\s+n\b/);
-    if (cells.length === 1) continue;
+    // shortcut: Pages clips each table cell separately; revisit after a PDF layout/export change.
+    const cells = joinLetters(stream).split(/\s([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+re\s+W\s+n\b/);
     const boxes = [];
     for (let i = 1; i < cells.length; i += 5) {
       const [x, y, width, height] = cells.slice(i, i + 4).map(Number);
       const content = cells[i + 4];
-      const text = [...content.matchAll(/\(([^()]*)\)\s*(?:Tj|\]\s*TJ)\b/g)]
-        .map(([, literal]) => literal).join('').trim().replace(/ +/g, ' ');
+      const text = [...content.matchAll(/\(((?:\\.|[^\\()])*)\)\s*(?:Tj|\]\s*TJ)/g)]
+        .map(([, literal]) => literal).join('').trim().replace(/\s+/g, ' ');
       boxes.push({ x, y, width, height, text, content });
     }
-    if (!boxes.some(({ text }) => text.startsWith('Part Time Rates '))) continue;
-    const headings = programs.map(({ name }) => {
+    if (!boxes.some(({ text }) => text.startsWith('Part Time 3 - 4 year old Rates '))) continue;
+    const columns = programs.map(({ name, hours }) => {
       const heading = boxes.filter(({ text }) => text.startsWith(`${handbookHeadings[name]} `));
       assert.equal(heading.length, 1, `${name}: expected one fee column heading`);
+      assert.ok(heading[0].text.endsWith(hours), `${name}: expected the hours ${hours}`);
       return heading[0];
     });
-    return feeRows.map((label) => {
-      const labels = boxes.filter(({ text }) => text === label);
+    const rowCells = (label) => {
+      const labels = boxes.filter(({ text }) => text.startsWith(label));
       assert.equal(labels.length, 1, `expected one ${label} row`);
-      const row = labels[0];
-      return headings.map((column) => {
-        const matches = boxes.filter(({ x, y }) => x >= column.x && x < column.x + column.width && y === row.y);
+      return columns.map((column) => {
+        // The two full-day programs share one meal plan cell.
+        const middle = column.x + column.width / 2;
+        const matches = boxes.filter(({ x, y, width }) => y === labels[0].y && x < middle && middle < x + width);
         assert.equal(matches.length, 1, `${label}: expected one cell at x=${column.x}`);
-        // A literal only counts if its text origin is inside the visible fee cell.
-        const cell = matches[0];
-        const price = cell.content.match(/\b1 0 0 1\s+([\d.]+)\s+([\d.]+)\s+cm\s+BT\s+[\d.]+ 0 0 [\d.]+ 0 0 Tm\s+\/\w+ 1 Tf\s+\((\$[^()]*)\)\s+Tj\b/);
-        assert.ok(price && +price[1] >= cell.x && +price[1] < cell.x + cell.width
-          && +price[2] >= cell.y && +price[2] < cell.y + cell.height, `${label}: missing visible price at x=${column.x}`);
-        assert.equal(cell.text, price[3], `${label}: expected only the price at x=${column.x}`);
-        return price[3];
+        const [cell] = matches;
+        // Text only counts if it starts inside the visible cell.
+        const starts = [...cell.content.matchAll(/\b1 0 0 1\s+([\d.]+)\s+([\d.]+)\s+cm\s+BT\b/g)];
+        assert.ok(starts.length && starts.every(([, x, y]) => +x >= cell.x && +x < cell.x + cell.width
+          && +y >= cell.y && +y < cell.y + cell.height), `${label}: text outside the cell at x=${column.x}`);
+        return cell.text;
       });
-    });
+    };
+    const [mealPlans, ...rest] = feeRows.map(rowCells);
+    const halves = rowCells('Full Meal Plan Partial Payment Option');
+    const registration = rowCells('One Time Registration Fee');
+    return [mealPlans.map((text, i) => {
+      const [low, high] = programs[i].mealPlanOptions.map((option) => option.amountPerYear).sort((a, b) => a - b);
+      assert.equal(text, `${dollars(high)}/year ${dollars(low)}/year due July 15th 2026`);
+      assert.match(halves[i], new RegExp(`^\\${dollars(high / 2)} due 7-1-26,? & \\${dollars(high / 2)} due 1-1-27$`));
+      assert.equal(registration[i], '$50');
+      return `${dollars(high)}/year`;
+    }), ...rest];
   }
 
   // The regression fixture draws each row as one line with spaces between columns.
