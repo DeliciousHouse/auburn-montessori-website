@@ -118,3 +118,16 @@ test('the school PDFs send parents to the current website, address and phone', a
   // The form's template placeholders, and dates that went stale every fall.
   lacks(readiness, /1234 Main|Anytown|example\.com|Aug 31|Oct 30/);
 });
+
+test('the checklist and interview steps follow the enrollment order', async () => {
+  // Published parent handbook, pages 28–30.
+  const { checklist, interviewSteps } = JSON.parse(await read('../src/data/admissions.json'));
+  const expected = [/tour/i, /questionnaire/i, /regist.*(?:fee)|register.*(?:fee)/i, /child interview/i, /welcome/i];
+  assert.deepEqual(checklist.map(({ step }) => step), [1, 2, 3, 4, 5]);
+  assert.equal(interviewSteps.length, expected.length);
+  for (const [index, pattern] of expected.entries()) {
+    assert.match(checklist[index].label, pattern);
+    assert.match(interviewSteps[index].title, new RegExp(`^Step ${index + 1}\\s*-`));
+    assert.match(interviewSteps[index].title, pattern);
+  }
+});

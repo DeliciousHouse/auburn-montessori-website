@@ -13,7 +13,7 @@ For current tuition and hours, use the Fees & Hours page. For current dates, use
 ## Prospective families
 
 - [Programs](https://auburnmontessori.org/programs/): ages, typical day, and learning areas for each program
-- [Admissions](https://auburnmontessori.org/admissions/): steps from tour to child interview to registration, and required documents
+- [Admissions](https://auburnmontessori.org/admissions/): steps from tour to questionnaire, registration, and child interview, and required documents
 - [Fees & Hours](https://auburnmontessori.org/fees-hours/): tuition, fees, hours, and payment policies
 - [Contact](https://auburnmontessori.org/contact/): map, phone, email, and the tour request form
 - [About](https://auburnmontessori.org/about/): philosophy, mission, vision, and Montessori approach
