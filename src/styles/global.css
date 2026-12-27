@@ -457,7 +457,7 @@
     gap: var(--space-6);
   }
   @media (min-width: 768px) {
-    .stepper { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+    .stepper { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
   }
   .stepper-step {
     border-radius: var(--radius-xl);

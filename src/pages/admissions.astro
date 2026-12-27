@@ -24,7 +24,7 @@ const logoUrl = new URL(logo.src, siteInfo.canonicalBaseUrl).toString();
 const pageSchema = buildSchoolSchema({ logoUrl });
 
 const programAges = programsData.programs.map((p) => `${p.title} (${p.agesOrGrades})`).join(' and ');
-const tourTimeWindow = admissions.interviewSteps[0]?.timeWindow ?? 'Weekdays at 11:00am, 1:30pm, or 2:30pm (by appointment)';
+const tourTimeWindow = admissions.interviewSteps[0].timeWindow;
 const regFeeAmount = feesData.registrationFee.amount;
 
 const docNames = admissions.admissionRequirements
@@ -42,7 +42,7 @@ const faqEntries = [
   },
   {
     question: 'How do I apply?',
-    answer: 'Start with a tour, then complete student registration in Brightwheel and submit required enrollment documents.'
+    answer: 'Start with a tour, then sign up in Brightwheel to fill out the Initial Questionnaire. Next, submit the registration form and fee, followed by the child interview and the required enrollment documents.'
   },
   {
     question: 'Is there an admissions interview?',
@@ -74,7 +74,7 @@ const faqSchema = buildFaqSchema(faqEntries);
       <PageNav links={pageNavLinks} />
 
       <h2 id="how-to-enroll" class="section-heading">How to Enroll</h2>
-      <p class="section-subheading">Four steps from first visit to first day</p>
+      <p class="section-subheading">Five steps from first visit to first day</p>
 
       <div class="stepper mt-6">
         {admissions.checklist.map((item) => (
