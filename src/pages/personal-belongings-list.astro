@@ -3,27 +3,22 @@ import Layout from '../layouts/Layout.astro';
 import site from '../data/site.json';
 
 const schoolSupplies = [
-  '1 1-inch blue binder',
-  '1 1-inch black binder',
-  '2 reams of white copy paper',
-  '1 package of construction paper',
-  '1 sketch pad (11 inches x 8 1/2 inches)',
-  '1 composition notebook',
-  '1 package of sheet protectors',
+  'Newly enrolled students: 4” x 6” framed family picture',
+  'Sketch book 8.5 x 11, e.g. Pacon Art1st Sketch Diary',
+  'Large package of glue sticks',
+  'Any size, color or quantity of playdough',
+  '2 rolls of paper towels',
+  'Package of toilet paper',
+  'Liquid soap',
+  'Water bottle (label with child’s name)',
 ];
 
-const indoorBelongings = [
-  '4x6 framed picture of family',
-  'Hair brush or comb',
-  '1 roll paper towels',
-  '1 box paper tissue',
-  'Large bath towel or nap sack and pillow (sent home each week to be washed and returned for the following week)',
-  'T-shirt',
-  'Pants',
-  'Underwear',
+const labeledClothing = [
+  'Shirt (seasonal)',
+  'Pants (seasonal; multiple if your child is new to toileting)',
+  'Underwear (multiple pairs for children who are new to toileting)',
   'Socks',
-  'Soft inside shoes',
-  'Large old shirt for gardening',
+  'Nap sack (napper) or blanket, towel, etc. No sleeping bags please. Nap items are sent home on Fridays to be laundered and returned the following Monday.',
 ];
 ---
 
@@ -38,14 +33,14 @@ const indoorBelongings = [
       <div class="callout callout-info">
         <div class="callout-title">Checklist</div>
         <div class="callout-body">
-          Use this page as a checklist when preparing supplies. If you have questions, contact the school at
+          Use this page as a checklist when preparing supplies. See the <a class="font-semibold" href="/parent-handbook#dress-code">dress code</a> in the Parent Handbook. If you have questions, contact the school at{' '}
           <a class="font-semibold" href={`mailto:${site.email}`}>{site.email}</a>.
         </div>
       </div>
 
       <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="card card-body">
-          <h2 class="text-sm font-bold" style="color: var(--color-neutral-900);">School Supplies</h2>
+          <h2 class="text-sm font-bold" style="color: var(--color-neutral-900);">Supplies</h2>
           <ul class="mt-4 space-y-2 text-sm" style="color: var(--color-neutral-700);">
             {schoolSupplies.map((item) => (
               <li class="flex items-start gap-2">
@@ -57,9 +52,9 @@ const indoorBelongings = [
         </section>
 
         <section class="card card-body">
-          <h2 class="text-sm font-bold" style="color: var(--color-neutral-900);">In-door Belongings</h2>
+          <h2 class="text-sm font-bold" style="color: var(--color-neutral-900);">Label with your child’s name</h2>
           <ul class="mt-4 space-y-2 text-sm" style="color: var(--color-neutral-700);">
-            {indoorBelongings.map((item) => (
+            {labeledClothing.map((item) => (
               <li class="flex items-start gap-2">
                 <input type="checkbox" class="mt-1 h-4 w-4" aria-label={item} />
                 <span>{item}</span>

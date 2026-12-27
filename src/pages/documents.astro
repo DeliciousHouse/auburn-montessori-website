@@ -38,6 +38,7 @@ const availableBrightwheelDocs = brightwheelDocuments.filter((doc) => hasValue(d
             <h3 class="doc-card-title">{doc.label}</h3>
             <p class="doc-card-desc">Local PDF document</p>
             <div class="doc-card-actions">
+              {doc.page && <a class="btn btn-outline btn-sm" href={doc.page}>Read online</a>}
               <a class="btn btn-primary btn-sm" href={doc.href} download>
                 Download PDF
               </a>

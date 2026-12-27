@@ -1,6 +1,6 @@
 {
   "keyDocuments": [
-    { "label": "Parent Handbook", "href": "/documents/parent-handbook.pdf" },
+    { "label": "Parent Handbook", "href": "/documents/parent-handbook.pdf", "page": "/parent-handbook" },
     { "label": "Fees and Hours of Operation", "href": "/documents/fees-hours-2026-2027.pdf" },
     { "label": "School Readiness Guidelines", "href": "/documents/school-readiness-guidelines.pdf" }
   ],
