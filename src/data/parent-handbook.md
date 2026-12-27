@@ -300,6 +300,10 @@ Healthy hot lunches, am and pm snacks provided by Greens and Beans.
 
 We believe that in order to learn great eating habits, one must start early. You will find that your child may broaden their current diet while dining with their classmates. All our recipes are kid tested… let their bellies try!
 
+Thank you for the opportunity to serve you!
+
+Serving deliciously nutritious meals for pre-school children in Auburn
+
 ### Payment Options
 
 Payment can be remitted one of several options:
@@ -536,7 +540,13 @@ Emma Stevenson (she/her) completed 200 hr Yoga Teacher Training. Emma is pursuin
 
 > This is the wording of the sample form. To sign it, print page 27 of the [Parent Handbook PDF](/documents/parent-handbook.pdf).
 
-I/We, (Parent’s / Guardian’s Name), give permission for (Child’s Name) to participate in the field trip.
+I/We, (Parent’s / Guardian’s Name), give permission for (Child’s Name) to participate in the field trip to [destination].
+
+Located at: [location]
+
+Depart from school at: [departure time]
+
+Return to school at: [return time]
 
 **I will NOT be transporting my child.**
 
@@ -547,6 +557,10 @@ I/We understand that if my/our child violates the code of conduct as outlined in
 I/We further understand that I agree not to hold Auburn Montessori School -The Children’s House, directors, employees, or authorized parent volunteers liable for any accident or injury suffered or contracted in connection with such travel.
 
 **I will be transporting my child.**
+
+Signature of Parent or Guardian: [signature]
+
+Date: [date]
 
 ## School/New Family Interview Process
 
@@ -559,6 +573,8 @@ Auburn Montessori School The Children’s House is a school of choice. We believ
 - Email (best option): [amstchori@gmail.com](mailto:amstchori@gmail.com)
 - School Phone: [334-740-6192](tel:+13347406192)
 - Address: 231 E. Drake Ave. Auburn AL 36830
+
+School information and parent resources are found on [auburnmontessori.org](/)
 
 ### Step 1: Schedule a tour
 
