@@ -1,9 +1,9 @@
 {
   "checklist": [
-    { "step": 1, "label": "Schedule a tour", "detail": "30-minute parent interview and tour on weekdays at 11:00am, 1:30pm, or 2:30pm, by appointment. Overview of philosophy, schedule, fees, and calendar." },
+    { "step": 1, "label": "Schedule a tour", "detail": "30-minute parent interview and tour, Mondays and Tuesdays between 2:00pm and 3:00pm, by appointment. Overview of philosophy, schedule, fees, and calendar." },
     { "step": 2, "label": "Fill out the questionnaire", "detail": "Sign up in Brightwheel. The school then sends you an invitation to fill out the Initial Questionnaire." },
     { "step": 3, "label": "Register and pay the fee", "detail": "Submit the Student Registration Form and the $50 non-refundable registration fee. Your child is then placed on the Prospective Student list." },
-    { "step": 4, "label": "Child interview", "detail": "30-minute visit scheduled on weekdays at 11:00am, 1:30pm, or 2:30pm, by appointment. Staff observe readiness and fit with the Montessori environment." },
+    { "step": 4, "label": "Child interview", "detail": "30-minute visit, ideally between 11:00am and 11:30am, by appointment. Staff observe readiness and fit with the Montessori environment." },
     { "step": 5, "label": "Welcome!", "detail": "Submit the School Readiness Guidelines (signed), Enrollment Contract, Pre-Admission Record, and Immunization Certificate. Child must be potty trained prior to entry." }
   ],
   "overview": [
@@ -20,7 +20,7 @@
   "interviewSteps": [
     {
       "title": "Step 1 - Parent interview and tour (30 minutes)",
-      "timeWindow": "Weekdays at 11:00am, 1:30pm, or 2:30pm (by appointment)",
+      "timeWindow": "Mondays and Tuesdays between 2:00pm and 3:00pm (by appointment)",
       "bullets": [
         "Montessori Philosophy and the monthly and annual curriculum",
         "Hours of operation, daily schedule, fees, parent resource material",
@@ -45,20 +45,19 @@
       "title": "Step 3 - Registration form and fee",
       "bullets": [
         "Submit the Student Registration Form and the $50 registration fee.",
-        "Your child will be placed on a Prospective Student list."
+        "Your child will be placed on a Prospective Student list.",
+        "Parents of newborns to 2-year-old children are urged to follow up with the school in November of the year before enrollment to set up the child interview and continue the admissions process."
       ]
     },
     {
       "title": "Step 4 - Child interview (30 minutes)",
-      "timeWindow": "Weekdays at 11:00am, 1:30pm, or 2:30pm (by appointment)",
+      "timeWindow": "Ideally between 11:00am and 11:30am (by appointment)",
       "bullets": [
-        "Set up for minimum 30 minute Child Interview via email",
         "Identify evidence of skills outlined in Preschool Readiness Guidelines",
         "Staff and parent allow child space and time to feel comfortable in indoor or outdoor setting",
         "Observation of parent/child communication",
         "Observation of parent/child relationship and child/environment interaction (encouragement, fostering independence, receptivity of instruction, willingness to be guided, boundaries, freedom within limits, method of communication, preferred language)",
-        "Determination made at time of interview",
-        "Tour availability is weekdays at 11:00am, 1:30pm, or 2:30pm."
+        "Determination made at time of interview"
       ]
     },
     {

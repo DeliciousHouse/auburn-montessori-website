@@ -24,7 +24,7 @@ const logoUrl = new URL(logo.src, siteInfo.canonicalBaseUrl).toString();
 const pageSchema = buildSchoolSchema({ logoUrl });
 
 const programAges = programsData.programs.map((p) => `${p.title} (${p.agesOrGrades})`).join(' and ');
-const tourTimeWindow = admissions.interviewSteps[0]?.timeWindow ?? 'Weekdays at 11:00am, 1:30pm, or 2:30pm (by appointment)';
+const tourTimeWindow = admissions.interviewSteps[0].timeWindow;
 const regFeeAmount = feesData.registrationFee.amount;
 
 const docNames = admissions.admissionRequirements
