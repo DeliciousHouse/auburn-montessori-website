@@ -29,7 +29,7 @@ const faqEntries = [
   },
   {
     question: 'When can I schedule a tour?',
-    answer: 'Tours are available on Mondays and Tuesdays between 2:00pm and 3:00pm, by appointment.'
+    answer: 'Tours are available on weekdays at 11:00am, 1:30pm, or 2:30pm.'
   },
   {
     question: 'Do you have online contact forms?',
@@ -95,7 +95,7 @@ const faqSchema = buildFaqSchema(faqEntries);
 
         <h2 class="text-sm font-bold" style="color: var(--color-neutral-900);">Request a Tour</h2>
         <p class="mt-1 text-xs" style="color: var(--color-neutral-600);">
-          Tours are available on Mondays and Tuesdays between 2:00pm and 3:00pm, by appointment.
+          Tours are available weekdays at 11:00am, 1:30pm, or 2:30pm.
         </p>
         <p class="mt-1 text-xs" style="color: var(--color-neutral-500);">
           The form below opens your email client with a pre-filled tour request. We do not store tour requests on our servers; your message is sent only when you send the email.
@@ -233,7 +233,7 @@ const faqSchema = buildFaqSchema(faqEntries);
       const subject = encodeURIComponent(`Tour request – ${parentName || 'Auburn Montessori School'}`);
       const lines = [
         "I would like to schedule a tour of Auburn Montessori School - The Children's House.",
-        'Available tour times: Mondays and Tuesdays between 2:00pm and 3:00pm',
+        'Available tour times: Weekdays at 11:00am, 1:30pm, or 2:30pm',
         'If these times do not work for us, we will include an alternate time in the message.',
         '',
         'Parent/Guardian Name: ' + parentName,
