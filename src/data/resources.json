@@ -1,8 +1,10 @@
 {
   "keyDocuments": [
-    { "label": "Parent Handbook", "href": "/documents/parent-handbook.pdf", "page": "/parent-handbook" },
-    { "label": "Fees and Hours of Operation", "href": "/documents/fees-hours-2026-2027.pdf" },
-    { "label": "School Readiness Guidelines", "href": "/documents/school-readiness-guidelines.pdf" }
+    { "label": "Parent Handbook 2027-2028", "href": "/documents/parent-handbook.pdf", "page": "/parent-handbook" },
+    { "label": "Fees and Hours 2027-2028", "href": "/documents/fees-hours-2027-2028.pdf", "page": "/fees-hours#fees-2027-2028" },
+    { "label": "School Readiness Guidelines 2027-2028", "href": "/documents/school-readiness-guidelines.pdf" },
+    { "label": "Parent Handbook 2026-2027", "href": "/documents/parent-handbook-2026-2027.pdf" },
+    { "label": "Fees and Hours 2026-2027", "href": "/documents/fees-hours-2026-2027.pdf", "page": "/fees-hours" }
   ],
   "listsAndLearning": [
     { "label": "Personal Belongings List", "href": "/personal-belongings-list", "external": false },

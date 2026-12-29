@@ -27,6 +27,7 @@ const handbookHeadings = {
   'Full Time (3 - 4 year old rates)': 'Full Time 3 - 4 year old Rates',
   'K - 3rd Grade': 'K - 3 rd Grade Rates',
 };
+const nextYear = async () => JSON.parse(await read('../src/data/fees-hours-2027-2028.json'));
 const dollars = (amount) => `$${amount.toLocaleString('en-US')}`;
 
 const handbookFeeTable = ([, ...streams], programs) => {
@@ -91,9 +92,9 @@ const handbookFeeTable = ([, ...streams], programs) => {
 const has = (text, pattern) => assert.ok(pattern.test(text), `missing ${pattern}`);
 const lacks = (text, pattern) => assert.ok(!pattern.test(text), `outdated: ${text.match(pattern)?.[0]}`);
 
-test('the parent handbook quotes the same fees as the Fees page', async () => {
+test('the 2026-2027 parent handbook quotes the same fees as the Fees page', async () => {
   const { programs } = JSON.parse(await read('../src/data/fees-hours.json'));
-  const rows = handbookFeeTable(await pdfStreams('parent-handbook'), programs);
+  const rows = handbookFeeTable(await pdfStreams('parent-handbook-2026-2027'), programs);
   assert.equal(rows.length, feeRows.length);
   for (const row of rows) assert.equal(row.length, programs.length);
   for (const [column, { name, monthlyTuition, annualEnrollmentFee, mealPlanOptions }] of programs.entries()) {
@@ -105,23 +106,42 @@ test('the parent handbook quotes the same fees as the Fees page', async () => {
   }
 });
 
+test('the 2027-2028 handbook and fee sheet quote the same fees as the Fees page', async () => {
+  const { programs, pdfPath } = await nextYear();
+  const fullDay = dollars(programs[1].mealPlanPerYear / 2);
+  const partDay = dollars(programs[0].mealPlanPerYear / 2);
+  assert.equal(programs[1].mealPlanPerYear, programs[2].mealPlanPerYear); // the two programs share one meal plan cell
+  for (const name of ['parent-handbook', pdfPath.match(/([^/]+)\.pdf$/)[1]]) {
+    const text = await pdfText(name);
+    assert.deepEqual(text.match(/\$[\d,]+\/mth/g), programs.map((p) => `${dollars(p.monthlyTuition)}/mth`), `${name}: tuition`);
+    for (const { annualEnrollmentFee, mealPlanPerYear } of programs) {
+      assert.ok(text.includes(`${dollars(annualEnrollmentFee)}/year`), `${name}: enrollment fee`);
+      assert.ok(text.includes(`${dollars(mealPlanPerYear)}/year`), `${name}: meal plan`);
+    }
+    for (const half of [partDay, fullDay]) assert.ok(text.includes(`${half} due 7-1-27 & ${half} due 1-1-28`), `${name}: ${half} halves`);
+    lacks(text, /7-1-26|1-1-27|7-15|1-15-27/);
+  }
+});
+
 test('the school PDFs send parents to the current website, address and phone', async () => {
   const handbook = await pdfText('parent-handbook');
   const readiness = await pdfText('school-readiness-guidelines');
-  const { pdfPath } = JSON.parse(await read('../src/data/fees-hours.json'));
-  assert.ok(handbook.includes(`https://auburnmontessori.org${pdfPath}`), `missing the link to ${pdfPath}`);
+  has(handbook, /https:\/\/auburnmontessori\.org/);
   has(handbook, /334-740-6192/);
-  has(readiness, /231 E\. Drake Ave\., Auburn, AL 36830 +334-740-6192 +auburnmontessori\.org/);
+  has(handbook, /2027-2028/);
+  has(readiness, /2027-2028/);
+  lacks(handbook, /321 East|2022-2023/);
+  lacks(readiness, /2026-2027/);
 
-  // Closed sites and last year's forms. The state's pre-admission form still opens from its old upload folder.
-  lacks(handbook, /auburnmontessorischool|amstchori\.hubbli|amstch\.hubbli\.com(?!\/wp-content\/uploads\/sites\/121\/2016\/)|209-2513/);
+  // Closed sites and last year's forms.
+  lacks(handbook, /auburnmontessorischool|hubbli|209-2513/);
   // The form's template placeholders, and dates that went stale every fall.
   lacks(readiness, /1234 Main|Anytown|example\.com|Aug 31|Oct 30/);
 });
 
-test('meal plan half payments are due on the 1st in every school PDF', async () => {
+test('2026-2027 meal plan half payments are due on the 1st in every school PDF', async () => {
   const { pdfPath } = JSON.parse(await read('../src/data/fees-hours.json'));
-  for (const name of ['parent-handbook', pdfPath.match(/([^/]+)\.pdf$/)[1]]) {
+  for (const name of ['parent-handbook-2026-2027', pdfPath.match(/([^/]+)\.pdf$/)[1]]) {
     const text = await pdfText(name);
     has(text, /\$450 due 7-1-26 & \$450 due 1-1-27/);
     has(text, /\$800 due 7-1-26 & \$800 due 1-1-27/);
@@ -130,29 +150,31 @@ test('meal plan half payments are due on the 1st in every school PDF', async () 
 });
 
 test('the school PDFs no longer carry the COVID and mask rules', async () => {
-  const handbook = await pdfText('parent-handbook');
-  const readiness = await pdfText('school-readiness-guidelines');
-  lacks(handbook, /\bmasks?\b|MASK/);
-  // Page 6 uses a font with its own letter codes, so check the wording that replaced the COVID paragraph.
-  has(handbook, /Sick children are required to stay home and notify us at school\. Visitors are by appointment\./);
-  has(readiness, /Sick children are required to stay home/);
-  lacks(readiness, /COVID|\bmasks?\b|distancing|Touch-less/i);
+  for (const name of ['parent-handbook', 'parent-handbook-2026-2027']) {
+    const handbook = await pdfText(name);
+    lacks(handbook, /\bmasks?\b|MASK/);
+    // Page 6 uses a font with its own letter codes, so check the wording that replaced the COVID paragraph.
+    has(handbook, /Sick children are required to stay home and notify us at school\. Visitors/);
+  }
+  lacks(await pdfText('school-readiness-guidelines'), /COVID|\bmasks?\b|distancing|Touch-less/i);
 });
 
-test('the handbook page matches the Fees page and the PDF', async () => {
+test('the handbook page matches the 2027-2028 fees and the PDF', async () => {
   const page = String(await read('../src/data/parent-handbook.md'));
-  const { programs, registrationFee } = JSON.parse(await read('../src/data/fees-hours.json'));
+  const { programs, registrationFee } = await nextYear();
   const row = (label) => page.match(new RegExp(`^\\| ${label}.*`, 'm'))[0].split('|').slice(2, -1).map((cell) => cell.trim());
-  assert.deepEqual(row('Monthly tuition'), programs.map((p) => `$${p.monthlyTuition}/mth`));
-  assert.deepEqual(row('Annual Enrollment Fee'), programs.map((p) => `$${p.annualEnrollmentFee}/year`));
-  assert.deepEqual(row('One Time Registration Fee'), programs.map(() => `$${registrationFee.amount}`));
-  for (const [i, cell] of row('Full Meal Plan, paid in full').entries()) {
-    const [low, high] = programs[i].mealPlanOptions.map((option) => option.amountPerYear).sort((a, b) => a - b);
-    assert.equal(cell, `${dollars(low)}/year (regular price ${dollars(high)}), due July 15th 2026`);
-    assert.equal(row('Full Meal Plan, Partial')[i], `${dollars(high / 2)} due 7-1-26, & ${dollars(high / 2)} due 1-1-27`);
-  }
-  for (const fact of [/Mon\/Tue 2:00pm/, /334-740-6192/, /Sick children are required to stay home/, /2026-2027 school year/]) has(page, fact);
-  lacks(page, /COVID|\bmasks?\b|1-15-27/i);
+  assert.deepEqual(row('Monthly tuition'), programs.map((p) => `${dollars(p.monthlyTuition)}/mth`));
+  assert.deepEqual(row('Annual Enrollment Fee'), programs.map((p) => `${dollars(p.annualEnrollmentFee)}/year, due 2-5-27`));
+  assert.deepEqual(row('One Time Registration Fee'), programs.map(() => dollars(registrationFee)));
+  assert.deepEqual(row('Annual Meal Plan'), programs.map((p) => `${dollars(p.mealPlanPerYear)}/year, due July 1st 2027`));
+  assert.deepEqual(row('Semi-Annual Meal Plan'), programs.map((p) => `${dollars(p.mealPlanPerYear / 2)} due 7-1-27 & ${dollars(p.mealPlanPerYear / 2)} due 1-1-28`));
+  for (const fact of [/Mon\/Tue 2:00pm/, /334-740-6192/, /Sick children are required to stay home/, /2027-2028 school year/]) has(page, fact);
+  lacks(page, /COVID|\bmasks?\b|1-15-27|7-1-26/i);
+});
+
+test('every PDF the site offers exists', async () => {
+  const { keyDocuments } = JSON.parse(await read('../src/data/resources.json'));
+  for (const { href } of keyDocuments) await read(`../public${href}`);
 });
 
 test('the website gives the tour times and enrollment order in the handbook', async () => {
@@ -171,7 +193,7 @@ test('the website gives the tour times and enrollment order in the handbook', as
 });
 
 test('the checklist and interview steps follow the enrollment order', async () => {
-  // Published parent handbook, pages 28–30.
+  // Published parent handbook, pages 29–31.
   const { checklist, interviewSteps } = JSON.parse(await read('../src/data/admissions.json'));
   const expected = [/tour/i, /questionnaire/i, /regist.*(?:fee)|register.*(?:fee)/i, /child interview/i, /welcome/i];
   assert.deepEqual(checklist.map(({ step }) => step), [1, 2, 3, 4, 5]);

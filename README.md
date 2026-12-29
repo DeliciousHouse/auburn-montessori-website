@@ -112,7 +112,8 @@ Most content is in `src/data/`:
 - `src/data/home.json` (home page hero + philosophy/mission/vision)
 - `src/data/about.json` (purpose/objectives + Montessori approach bullets)
 - `src/data/educators.json` (educator/staff bios)
-- `src/data/fees-hours.json` (fees, hours, payment policies)
+- `src/data/fees-hours.json` (fees, hours, payment policies for the current school year)
+- `src/data/fees-hours-2027-2028.json` (next school year's fees; the handbook page quotes these)
 - `src/data/resources.json` (parent resources link groups)
 - `src/data/calendar.json` (calendar links, optional calendar PDF)
 - `src/data/programs.json` (Preschool + Elementary program content and images)
@@ -127,8 +128,10 @@ Brightwheel links and photo source options are centralized in:
 PDFs live in `public/documents/` and are linked consistently throughout the site:
 
 - `public/documents/calendar.pdf` — original downloadable calendar. Keep `calendar-preview.svg` in sync when replacing it; the preview contains all five pages, not a rewritten calendar.
-- `public/documents/parent-handbook.pdf` (embedded + downloadable)
+- `public/documents/parent-handbook.pdf` (2027-2028; its text is also in `src/data/parent-handbook.md`)
+- `public/documents/parent-handbook-2026-2027.pdf`
 - `public/documents/fees-hours-2026-2027.pdf` (embedded + downloadable)
+- `public/documents/fees-hours-2027-2028.pdf`
 - `public/documents/school-readiness-guidelines.pdf`
 
 Replace these files with the current-year versions as needed (keep filenames the same to avoid changing links).

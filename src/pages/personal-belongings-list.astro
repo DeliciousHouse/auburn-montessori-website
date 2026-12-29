@@ -5,12 +5,19 @@ import site from '../data/site.json';
 const schoolSupplies = [
   'Newly enrolled students: 4” x 6” framed family picture',
   'Sketch book 8.5 x 11, e.g. Pacon Art1st Sketch Diary',
-  'Large package of glue sticks',
-  'Any size, color or quantity of playdough',
-  '2 rolls of paper towels',
+  'Tape',
+  'Colored pencils',
   'Package of toilet paper',
   'Liquid soap',
   'Water bottle (label with child’s name)',
+  '4 wallet size photos of child’s face',
+];
+
+const elementarySupplies = [
+  '5 composition notebooks (red, green, yellow, blue and black)',
+  '2 hard covered 3-ring binders, 2”',
+  '4 pocket folders (red, green, yellow, blue)',
+  '1 package of pencils (4, 6, or 8 count)',
 ];
 
 const labeledClothing = [
@@ -43,6 +50,15 @@ const labeledClothing = [
           <h2 class="text-sm font-bold" style="color: var(--color-neutral-900);">Supplies</h2>
           <ul class="mt-4 space-y-2 text-sm" style="color: var(--color-neutral-700);">
             {schoolSupplies.map((item) => (
+              <li class="flex items-start gap-2">
+                <input type="checkbox" class="mt-1 h-4 w-4" aria-label={item} />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <h2 class="mt-6 text-sm font-bold" style="color: var(--color-neutral-900);">Additional supplies for K - 3rd Grade</h2>
+          <ul class="mt-4 space-y-2 text-sm" style="color: var(--color-neutral-700);">
+            {elementarySupplies.map((item) => (
               <li class="flex items-start gap-2">
                 <input type="checkbox" class="mt-1 h-4 w-4" aria-label={item} />
                 <span>{item}</span>

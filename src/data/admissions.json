@@ -1,9 +1,9 @@
 {
   "checklist": [
-    { "step": 1, "label": "Schedule a tour", "detail": "30-minute parent interview and tour, Mondays and Tuesdays between 2:00pm and 3:00pm, by appointment. Overview of philosophy, schedule, fees, and calendar." },
+    { "step": 1, "label": "Schedule a tour", "detail": "30-minute parent interview and tour, Mondays and Tuesdays between 2:00pm and 3:00pm, by appointment. Tour times are flexible. Overview of philosophy, schedule, fees, and calendar." },
     { "step": 2, "label": "Fill out the questionnaire", "detail": "Sign up in Brightwheel. The school then sends you an invitation to fill out the Initial Questionnaire." },
     { "step": 3, "label": "Register and pay the fee", "detail": "Submit the Student Registration Form and the $50 non-refundable registration fee. Your child is then placed on the Prospective Student list." },
-    { "step": 4, "label": "Child interview", "detail": "30-minute visit, ideally between 11:00am and 11:30am, by appointment. Staff observe readiness and fit with the Montessori environment." },
+    { "step": 4, "label": "Child interview", "detail": "30-minute visit, ideally between 11:00am and 11:30am, by appointment. Interview times are flexible. Staff observe readiness and fit with the Montessori environment." },
     { "step": 5, "label": "Welcome!", "detail": "Submit the School Readiness Guidelines (signed), Enrollment Contract, Pre-Admission Record, and Immunization Certificate. Child must be potty trained prior to entry." }
   ],
   "overview": [

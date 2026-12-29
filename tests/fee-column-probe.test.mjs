@@ -33,14 +33,14 @@ test('the handbook fee test rejects one wrong program meal price even when that 
     writeFileSync(join(root, 'src/data/fees-hours.json'), JSON.stringify({ programs }));
     const { NODE_TEST_CONTEXT, ...env } = process.env;
     const run = (amount) => {
-      writeFileSync(join(root, 'public/documents/parent-handbook.pdf'), pdf([
+      writeFileSync(join(root, 'public/documents/parent-handbook-2026-2027.pdf'), pdf([
         'Program 1             Program 2             Program 3',
         `$710/year             $${amount}/year             $830/year`,
         '$100/mth              $101/mth              $102/mth',
         '$200/year              $201/year              $202/year',
         'Program 2 meal details: $820/year',
       ]));
-      const result = spawnSync(process.execPath, ['--test', '--test-name-pattern=quotes the same fees', 'tests/documents.test.mjs'], { cwd: root, encoding: 'utf8', env });
+      const result = spawnSync(process.execPath, ['--test', '--test-name-pattern=2026-2027 parent handbook quotes the same fees', 'tests/documents.test.mjs'], { cwd: root, encoding: 'utf8', env });
       assert.ifError(result.error);
       return result;
     };
