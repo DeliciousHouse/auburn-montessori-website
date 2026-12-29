@@ -85,6 +85,8 @@ These are not used by the site UI (the UI uses the navy and clay tokens above); 
 
 - **Desktop:** `.data-table` — sticky header, zebra rows, token-based colors.
 - **Mobile:** Add `.table-cards` so rows become cards with `data-label` on cells; thead is hidden.
+- Do not put required information only in the `thead`, since it is hidden on mobile.
+- To check the Fees & Hours table, run `npm run build`, then `npm run preview` in a separate terminal and leave it running, then `node --test review-fee-hours.test.mjs`. Set `PREVIEW_URL` if using a different origin; Puppeteer needs Chrome installed.
 
 ## Layout
 

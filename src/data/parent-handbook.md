@@ -1,4 +1,4 @@
-The Children’s House - Auburn Montessori School serves children ages three to nine years old.
+Auburn Montessori School - The Children’s House serves children from Pre-K to 3rd Grade. State licensed, 5-STAR QRIS rated program.
 
 *Respect… Diversity… Diligence…*
 
@@ -42,7 +42,7 @@ Charlene Y. Kam<br>Founder and Director<br>Since 1997
 
 ## Policies and Procedures
 
-AMS operates 10 months from August to May during the 2026-2027 school year with a curriculum that supports both outdoor and indoor learning. Both indoor and outdoor learning environments are accessible and are utilized throughout the school year except during unfavorable severe weather conditions.
+AMS operates 10 months from August to May during the 2027-2028 school year with a curriculum that supports both outdoor and indoor learning. Both indoor and outdoor learning environments are accessible and are utilized throughout the school year except during unfavorable severe weather conditions.
 
 Young children need structure and routines built into their daily schedules in order for them to learn how to observe the changes occurring around them and in their own bodies, investigate and apply the appropriate responses, reflect on their current situations and (for the older child) plan for the future. Routines and structure also lays a foundation for trust, and frees the mind to engage in adapting to change.
 
@@ -82,7 +82,7 @@ Sick children are required to stay home and notify us at school. Visitors are by
 - Farewell embraces and kisses should be both true and brief. Lingering prolongs “separation anxiety” making it a difficult transition for both parent and child.
 - Prepare yourself and your child for morning arrival by practicing encouraging departing greetings - for example, “Good bye Mommy (or Daddy), I love you.” Or “See you soon, have a good day.”
 - At dismissal, please follow the above parking procedures. Escort your child to your car and safely buckle your child into the child restraint before leaving the premises. Parents/guardians are required to sign their child out at pick up.
-- A child will not be allowed to leave the premises with anyone besides the child’s parents or those authorized persons noted in the Child Pre-Admission. Other persons must present a valid driver’s license and hand written note of release, dated and signed by the child’s parent or guardian.
+- A child will not be allowed to leave the premises with anyone besides the child’s parents or those authorized persons noted in the Child Pre-Admission. Other persons must present a valid driver’s license and hand written note of release, dated and signed by the child’s guardian.
 
 ### Attendance/Written Messages
 
@@ -184,7 +184,7 @@ See [Fees and Hours of Operation](#fees-and-hours-of-operation).
 
 - At least two Parent/Family/Teacher Conferences are held each school year to meet goals in the classroom and at home. Please refer to school calendar for dates.
 - Signup Genius forms will be sent out for you to schedule your appointments.
-- Planned and completed activities are shared with parents at least weekly through school website.
+- Planned and completed activities are shared with parents at least weekly through Brightwheel.
 
 ### Resources area for Families
 
@@ -220,7 +220,28 @@ See [Fees and Hours of Operation](#fees-and-hours-of-operation).
 - The Children’s House will follow the Auburn City Schools announcements for closings due to poor weather conditions.
 - Disaster Plan binder containing emergency contacts, drill logs and execution plans is located on the Parent Resource shelf.
 
-## Primary Curriculum: 3 – 6 Years of Age
+## Primary Community: 3 – 6 Years of Age
+
+The Primary years represent a complete developmental cycle in Montessori education, typically serving children of preschool through kindergarten age within a mixed-age classroom community. This three-year span allows each child to grow at an individualized pace while developing independence, concentration, coordination, and a deep sense of responsibility.
+
+Children engage daily in all areas of the Montessori environment:
+
+- **Practical Life** - building independence, order, fine motor control, and executive functioning in an environment that is already familiar to them.
+- **Sensorial** - refining perception, discrimination, and cognitive organization in preparation for the mathematical mind.
+- **Language** - including rich oral language development, phonetic awareness, reading, writing, grammar, and early composition.
+- **Mathematics** - progressing from concrete quantity recognition through operations, place value, fractions, and problem-solving.
+- **Cultural Studies** - encompassing geography, people, science, botany, zoology, history, art, and music.
+- **Grace and Courtesy** - fostering social awareness, emotional regulation, and respectful community participation.
+
+Through hands-on materials and uninterrupted work cycles, children move from concrete exploration to abstract understanding. Beginning in Autumn 2026, the Primary community will also introduce designated language immersion days in Chinese and Tamil, offering children meaningful exposure to additional languages during this sensitive period for language development. These experiences will be integrated naturally into the Montessori environment, supporting cultural awareness and global understanding.
+
+In the third year of Primary (5+), children who demonstrate readiness often experience joyful academic expansion. Many begin reading fluently, writing in cursive, composing stories, solving multi-step mathematical equations across all operations, exploring fractions, and interpreting word problems — all grounded in deep conceptual understanding rather than rote memorization. Transition to Elementary is based on developmental readiness rather than age alone. Readiness includes emotional maturity, sustained concentration, independence in work habits, social responsibility, and mastery of foundational academic concepts. Completion of the full Primary cycle provides the strongest preparation for continued success in Elementary and beyond.
+
+The Montessori curriculum is rich and academically rigorous, while always honoring the individual development of each child. Guides follow the child, and children are never forced into academic work before they are developmentally ready.
+
+Completion of the full Primary cycle provides a strong foundation for independence, confidence, and long-term success in the Elementary years and beyond. We value the full three-year Primary journey and encourage families to commit to this process, as it supports the child’s fullest development academically, socially, and emotionally within the Montessori environment.
+
+### Curriculum Areas
 
 **Practical Life:** The child learns how to function successfully in his own environment. He acquires balance, order, coordination, independence, physical, mental, and muscular control. The child learns work habits, work cycle, concentration, perseverance, accuracy, pre-writing, pre-reading, pre-math skills. In the Practical Life area, the child learns how to dress, feed and clean up after him/herself, learning also grace and courtesy, manners and respect for others.
 
@@ -262,21 +283,21 @@ We, (Parents/Guardians),
 4. agree to stay informed about our child’s education by attending parent education opportunities;
 5. are aware that our child’s educators are devoted to guiding our child through his/her primary education and are committed to guiding us, as parents as well, as we journey with our child through these formative years;
 
-Henceforth, we, (Parents/Guardians), would like to enroll (child’s name) beginning August to June. Included with this signed enrollment form is the annual enrollment fee.
+Henceforth, we, (Parents/Guardians), would like to enroll (child’s name) beginning August to May. Included with this signed enrollment form is the annual enrollment fee.
 
 **Please make checks payable to The Children’s House: 231 East Drake Ave. Auburn, AL 36830.**
 
 ## Fees and Hours of Operation
 
-August 2026 - May 2027. Also available as a [one-page fee sheet (PDF)](/documents/fees-hours-2026-2027.pdf).
+August 2027 - May 2028. Also available as a [one-page fee sheet (PDF)](/documents/fees-hours-2027-2028.pdf). For the current school year, see [2026-2027 fees](/fees-hours).
 
-| | Part Time, 3 - 4 year old<br>7:30am - 12:00pm | Full Time, 3 - 4 year old<br>7:15am - 5:15pm | K - 3rd Grade<br>8:00am - 5:30pm |
+| | Part Time Pre-K<br>7:30am - 12:00pm | Full Time Pre-K<br>7:15am - 5:15pm | K - 3rd Grade<br>8:00am - 5:30pm |
 | --- | --- | --- | --- |
 | One Time Registration Fee (non refundable) | $50 | $50 | $50 |
-| Annual Enrollment Fee (non refundable) | $550/year | $600/year | $700/year |
-| Full Meal Plan, paid in full (non refundable) | $850/year (regular price $900), due July 15th 2026 | $1,500/year (regular price $1,600), due July 15th 2026 | $1,500/year (regular price $1,600), due July 15th 2026 |
-| Full Meal Plan, Partial Payment Option (non refundable) | $450 due 7-1-26, & $450 due 1-1-27 | $800 due 7-1-26, & $800 due 1-1-27 | $800 due 7-1-26, & $800 due 1-1-27 |
-| Monthly tuition (non refundable) | $650/mth | $875/mth | $975/mth |
+| Annual Enrollment Fee (non refundable) | $550/year, due 2-5-27 | $600/year, due 2-5-27 | $700/year, due 2-5-27 |
+| Annual Meal Plan Payment Option (non refundable) | $1,100/year, due July 1st 2027 | $1,600/year, due July 1st 2027 | $1,600/year, due July 1st 2027 |
+| Semi-Annual Meal Plan Payment Option (non refundable) | $550 due 7-1-27 & $550 due 1-1-28 | $800 due 7-1-27 & $800 due 1-1-28 | $800 due 7-1-27 & $800 due 1-1-28 |
+| Monthly tuition (non refundable) | $680/mth | $905/mth | $1,100/mth |
 
 ### Payment Agreement
 
@@ -286,16 +307,16 @@ Total fee is not subject to adjustments due to holidays, illnesses, absences, or
 
 Healthy hot lunches, am and pm snacks provided by Greens and Beans.
 
-**Part time (7:30am - 12:00pm) students**
+**Part time (7:30am - 12:00pm) students** (morning snack and hot lunch/daily)
 
-- Full Payment Option: $50 off $900/year for $850/year. Due 7-15-26.
-- Partial Payment option: $900/year. $450 due 7-1-26 & $450 due 1-1-27
+- Annual Meal Plan Payment Option: $1,100/year. Due 7-1-27.
+- Semi-Annual Payment Option: $1,100/year. $550 due 7-1-27 & $550 due 1-1-28
 - AM snack plus an individually portioned hot lunch filled with a balanced meal: protein, carbohydrate and fresh vegetable.
 
-**Full time (7:15am - 5:15pm) students**
+**Full time (7:15am - 5:15pm) students** (morning and afternoon snack and hot lunch/daily)
 
-- Full Payment Option: $100 off $1,600/year for $1,500/year. Due 7-15-26.
-- Partial Payment option: $1,600/year. $800 due 7-1-26 & $800 due 1-1-27
+- Annual Meal Plan Payment Option: $1,600/year. Due 7-1-27
+- Semi-Annual Payment Option: $1,600/year. $800 due 7-1-27 & $800 due 1-1-28
 - Morning Snack, Lunch and Afternoon Snack: Includes your child’s meals for the day at school.
 
 We believe that in order to learn great eating habits, one must start early. You will find that your child may broaden their current diet while dining with their classmates. All our recipes are kid tested… let their bellies try!
@@ -325,18 +346,27 @@ All children must be picked up NO LATER THAN their designated pick up times. A l
 
 $20 Bank Fee will be applied to any returned checks.
 
-## Personal Belongings List
+## Supply List and Dress Code
 
-### Supply List
+### General Supply List
 
 - Newly Enrolled Students: 4” x 6” framed family picture
 - Sketch book 8.5 x 11 eg. Pacon Art1st Sketch Diary
-- Large package of glue sticks
-- Any size, color or quantity of playdough
-- 2 rolls of paper towels
+- Tape
+- Colored pencils
 - Package of toilet paper
 - Liquid soap
 - Water Bottle (label with child’s name)
+- 4 wallet size photos of child’s face
+
+### Additional supplies for K - 3rd Grade
+
+- 5 Composition note books (red, green, yellow, blue and black)
+- 2 2” 3-ring hard covered binder
+- 4 Pocket folders (red, green, yellow, blue)
+- 1 Package of pencils (4, 6, or 8 count)
+
+### Personal Belongings
 
 PLEASE LABEL WITH CHILD’S NAME and place in a Ziplock bag:
 
@@ -479,7 +509,7 @@ For safety and for awareness of surroundings:
 
 > This is the wording of the form. To sign it, print page 24 of the [Parent Handbook PDF](/documents/parent-handbook.pdf).
 
-I have read, understood and accepted the specifications as outlined in the School Guidelines above in regards to supporting my child, in his/ her growth towards independence, mutual respect, self-discipline and self-regulation.
+I have read, understood and accepted the specifications as outlined above in regards to supporting my child, in his/ her growth towards independence, mutual respect, self-discipline and self-regulation.
 
 I approve of video and photos taken of my child by educators and student teachers to be used for informational and educational purposes.
 
@@ -489,11 +519,11 @@ I, on behalf of my child, furthermore release, indemnity and hold harmless Aubur
 
 ## Teacher Background
 
-### Mrs. Charlene Kam (she/her), Director/Educator
+### Mrs. Charlene Kam (she/her), Founder/Director/Educator
 
 Mrs. Charlene Y. Kam, lives in Auburn, Alabama with her husband Dr. Frederick A Kam Jr., and 3 children, Brendan, Allison and Charlton. Mrs. Kam graduated from the University of Miami in 1993 with a Bachelor of Arts in Chemistry, and a minor in Biology and Secondary Education. She returned to the University of Miami graduating in 1996 with a Masters in Business Administration with specializations in Management Information Systems and International business. RYT 200 certified yoga instructor March 2020. Earned a Master of Arts in Montessori Education from St. Catherine’s University St Paul, Minnesota in 2022.
 
-Mrs. Kam has received certification from the London Montessori Center, stating that she has attended the Montessori practical workshop for children 2 ½ to 6 years of age. In October of 1997, she founded The Children’s House which operated from 8:00 am to 6:00 pm. She served as a mentor to trainees during the Child Care Resource Center’s (CCRC) entry level training for new center staff, Introduction to Child Care. She was president of the Lee County Family Child Care Providers during 1998– 2001. In January 1999 she became a member of the National Center for Montessori Education for teacher training. Mrs. Kam has received Elementary Montessori Certification with MACTE accredited training program, Montessori Live.
+Mrs. Kam has received certification from the London Montessori Center, stating that she has attended the Montessori practical workshop for children 2 ½ to 6 years of age. In October of 1997, she founded The Children’s House which operated from 8:00 am to 6:00 pm. She served as a mentor to trainees during the Child Care Resource Center’s (CCRC) entry level training for new center staff, Introduction to Child Care. She was president of the Lee County Family Child Care Providers during 1998– 2001. In January 1999 she became a member of the National Center for Montessori Education for teacher training. Mrs. Kam has received Elementary Montessori Certification with MACTE accredited training program, Montessori Live. She is the Early Childhood teacher trainer at Montessori Live.
 
 The following are some of the continuing education courses that Mrs. Kam has attended:
 
@@ -521,24 +551,28 @@ The following are some of the continuing education courses that Mrs. Kam has att
 - Strengthening Montessori in the Public and Private sector
 - Mandatory Reporting
 - Emergency and Disaster Preparedness
-- Childhood Immunizations
-- Playground Safety
 
 ### Educators
 
-Asma Javed (she/her) assistant educator since 1-10-2020 at AMS, has received Alabama Early Learning Guidelines (AELG) as well as CDA (Child Development Association) credential. She has received Lattice level 2 status on the Alabama Pathways Registry for child care professionals. Asma has successfully completed 80 hrs of Montessori Education for the 3 - 6 year, on 7-21-21
+**Rahma Ziyad** (she/her) joined the Auburn Montessori School community March 1, 2020 and currently serves as Lead Primary Guide. She began her work with children as a nanny in Macon & Lee County, where she spent over a decade supporting families and nurturing curiosity, independence, and confidence in young learners.
 
-Samuel Price (he/his) educator since 3-1-2015 at AMS, has received Alabama Early Learning Guidelines (AELG). In combination with his Bachelor’s degree in Interdisciplinary Studies and ongoing training in early childhood education, he has received Lattice level 1 status on the Alabama Pathways Registry for child care professionals. Sam has successfully completed 80 hrs of Montessori Education for the 3 - 6 year old child on 7-23-2017
+Rahma holds a Bachelor of Science in Psychology (2020) and a degree in Early Childhood Education (2024). She earned her Association Montessori Internationale (AMI) Primary diploma from the Montessori Institute of North Texas in July 2025. Rahma is committed to fostering independence, concentration, and a deep love of learning through the Montessori approach, supporting each child’s development within a respectful, thoughtfully prepared environment. She values building authentic relationships with children and families and approaches her work with intention, presence, and care. Rahma believes that childhood is sacred, curiosity is a superpower, and every child is a teacher. She strives to create an inclusive environment where all children are seen, celebrated, and empowered to embrace diversity, understand culture, and learn from one another’s experiences.
 
-Rahma Ziyad (she/her) assistant educator since 3-1-2020 at AMS, obtained Alabama Early Learning Guidelines (AELG) certificate 2020. Bachelor of Science degree in Psychology (2020) and Early Childhood Education degree (2024). Rahma graduated from the Montessori Institute of North Texas with an Association Montessori Internationale (AMI) Primary degree in Early Childhood Education in June of 2025.
+**Samuel Price** (he/his) educator since 3-1-2015 at AMS, has received Alabama Early Learning Guidelines (AELG). In combination with a Bachelor’s degree in Interdisciplinary Studies and ongoing training in early childhood education, he has received Lattice level 1 status on the Alabama Pathways Registry for child care professionals. Sam has successfully completed 80 hrs of Montessori Education for the 3 - 6 year old child on 7-23-2017. Sam is greatly inspired by bringing the children into the natural world through gardening, tracking animals, hiking, fire keeping, shelter building etc. Sam has completed Wilderness First Aid training and ongoing trainings in scouting and outdoor education.
 
-Patrick Tousley (he/his) BS Interdisciplinary Studies. Infant/Child/Adult CPR. Montessori Core Principles of 3-6 year old child. Joined AMS in August 2024.
+**Asma Javed** (she/her) assistant educator since 1-10-2020 at AMS, has received Alabama Early Learning Guidelines (AELG) as well as CDA (Child Development Association) credential. She has received Lattice level 2 status on the Alabama Pathways Registry for child care professionals. Asma has successfully completed 80 hrs of Montessori Education for the 3 - 6 year, on 7-21-21
 
-Emma Stevenson (she/her) completed 200 hr Yoga Teacher Training. Emma is pursuing an Associates in Early Childhood Education Administration.
+**Emma Stevenson** (she/her) assistant Director. Emma Stevenson has been a member of the Auburn Montessori School community since March 1, 2024 and is currently serving as the Assistant Director in training. She completed a 200-hour Yoga Teacher Training program in 2023 and is continuing her education through courses in early childhood development. She is also pursuing an Associate’s Degree in Early Childhood Education Administration. Emma enjoys integrating music, crochet, yoga, and meditation into the classroom environment. She values collaboration with both families and staff to create a nurturing and positive experience for every child.
+
+**Patrick Tousley** (he/his) assistant educator since 8-1-2024. BS Interdisciplinary Studies. Infant/Child/Adult CPR. Montessori Core Principles of 3-6 year old child. Joined AMS in August 2024.
+
+**Janice Sagar** (she/her) assistant elementary educator joined 11-1-25. An educator with a strong interest in child-centered learning and environmental education, Janice is currently supporting students in a Montessori environment that fosters curiosity and independence through inquiry-based learning. She holds a Master of Public Administration (MPA) and pursuing a PhD in EFLT (Educational Foundations, Leadership, and Technology) at Auburn University. Her experience also includes serving as the Lead Teacher for Grade 3 at Auburn Classical Academy, where she supported students’ academic growth through engaging, inquiry-based instruction.
+
+**Amy Choi** Kindergarten specialist. I’m happy to be here because I love that the children can learn through the Montessori approach while developing their independence and creativity. I also love how the teachers and children enjoy watching each other learn and grow every day.
 
 ## Transportation Authorization
 
-> This is the wording of the sample form. To sign it, print page 27 of the [Parent Handbook PDF](/documents/parent-handbook.pdf).
+> This is the wording of the sample form. To sign it, print page 28 of the [Parent Handbook PDF](/documents/parent-handbook.pdf).
 
 I/We, (Parent’s / Guardian’s Name), give permission for (Child’s Name) to participate in the field trip to [destination].
 
@@ -578,7 +612,7 @@ School information and parent resources are found on [auburnmontessori.org](/)
 
 ### Step 1: Schedule a tour
 
-[Set up a 30 min parent/school interview](/contact#tour-request-form) between Mon/Tue 2:00pm – 3:00pm:
+[Set up a 30 min parent/school interview](/contact#tour-request-form) between Mon/Tue 2:00pm – 3:00pm. Tour times are flexible:
 
 - Montessori Philosophy and the monthly and annual curriculum
 - Hours of operation, daily schedule, fees, parent resource material
@@ -637,7 +671,7 @@ Your child will be placed on a “Prospective Student” list. Parents of newbor
 
 ### Step 4: Set up for a 30-minute child interview
 
-Process for admission includes a 30-min child interview ideally between 11:00 – 11:30am to identify evidence of skills outlined in Preschool Readiness Guidelines
+Process for admission includes a 30-min child interview ideally between 11:00 – 11:30am to identify evidence of skills outlined in Preschool Readiness Guidelines. Interview times are flexible.
 
 - Staff and parent allow child space and time to feel comfortable in indoor or outdoor setting.
 - Observation of parent/child communication
@@ -686,6 +720,7 @@ See [Admission Requirements](#admission-requirements).
 
 ### Information for Parents
 
+- [Alabama Partnership for Children](https://alabamapartnershipforchildren.org/resources/school-readiness/)
 - [NAEYC Message in a Backpack](http://www.naeyc.org/tyc/backpack)
 - [NAEYC for Families](http://families.naeyc.org/)
 - [NAEYC for Families Child Development Page](http://families.naeyc.org/learning-and-development/child-development-view)
@@ -698,7 +733,7 @@ See [Admission Requirements](#admission-requirements).
 - [Mental Health](https://alabamapartnershipforchildren.org/) (Alabama Partnership for Children)
 - [Children’s Health](https://www.childrens.com/health-wellness/featured-content) (Information on child health)
 - [Information on head lice](https://www.cdc.gov/lice/caring-head/index.html)
-- [Caring for Our Children 4th Edition](https://nrckids.org/files/CFOC4%20pdf-%20FINAL.pdf) (Health and Safety Guidelines for Early Care and Education Programs)
+- [Caring for Our Children 4th Edition](https://www.virtuallabschool.org/preschool/healthy-environments/lesson-4) (Health and Safety Guidelines for Early Care and Education Programs)
 - [Building a Healthy Start Infant and Toddler Training Modules](http://www.alabamapublichealth.gov/healthystart/modules.html) by Alabama Department of Public Health
 - [Be a Germ Buster Poster](https://www.health.state.mn.us/people/handhygiene/wash/fsgermbuster.pdf) by Minnesota Department of Health
 
@@ -713,43 +748,12 @@ See [Admission Requirements](#admission-requirements).
 - [Zero to Three](http://www.zerotothree.org/) (Developmental information on children birth to three)
 - [NAEYC Teaching Young Children (TYC) journal past issues](http://www.naeyc.org/tyc/pastissues)
 
-### Parent & Staff Surveys
-
-- NAEYC Family Survey
-
-### Early Childhood Learning Guidelines and Standards
-
-- [Alabama Development Standards for Preschool Children](https://highscope.org/wp-content/uploads/2018/03/2012-Alabama-Preschool-to-COR-Advantage-1.5_7-5-16.pdf) (Standards for Alabama’s First Class Pre-K program)
-- [Alabama Early Learning Guidelines](https://www.aptlearnonline.org/enrol/index.php?id=89)
-- [National Association for the Education of Young Children (NAEYC) Early Childhood Program Standards](https://www.naeyc.org/our-work/families/10-naeyc-program-standards)
-
-### Alabama Child Care Quality Enhancement Resources
-
-- [Alabama Pathways to Quality Care and Education](http://dhr.alabama.gov/Announce_Links/Pathways/PATHWAYS%20Print.PDF) (Lattice included)
-- [Alabama Child Care Quality Enhancement Agencies](http://alabamaqualitystars.org/wp-content/uploads/2018/10/Quality-Enhancement-Contracts-Chart-CURRENT.pdf)
-- [Alabama Infant Toddler Professional Development Network](http://aitpdn.org/)
-- [Performance Standards for Day Care Centers and Nighttime Centers Regulations and Procedures](https://dhr.alabama.gov/wp-content/uploads/2021/06/PROPOSED-Centers-Child-Care-Licensing-and-Performance-Standards.pdf)
-
-### Online Professional Development
-
-- [Early Childhood Investigations Webinars](http://www.earlychildhoodwebinars.com/presentations/)
-- [Texas A&M Agrilife Extension: Childcare Courses](http://extensiononline.tamu.edu/courses/child_care.php)
-- [Penn State Extension: Better Kid Care](http://extension.psu.edu/youth/betterkidcare/on-demand) (Free online training, fee for certificates)
-- [Alabama Public Television](http://aptv.org/IQLEARNING/earlychildhood.asp) (Online AELG and other trainings)
-- [American Academy of Pediatrics: Reducing the Risk of SIDS and SUID in Early Education and Child Care](https://shop.aap.org/aap-store/inriverassociations/reducing-the-risk-of-sids-and-suid-in-early-education-and-child-care/)
-
-### Child Assessments and Screeners
-
-- [Understanding and Choosing Assessments and Developmental Screeners for Young Children Ages 3 – 5: Profiles of Selected Measures](http://www.acf.hhs.gov/sites/default/files/assets/screeners_final.pdf)
-- [Developmental and Behavioral Screening Guide for Early Care and Education Providers](https://fhop.ucsf.edu/sites/fhop.ucsf.edu/files/custom_download/Developmental%20and%20Behaviour%20Screening%20for%20Early%20Care%20and%20Education%20Providers.pdf)
-- [Birth to 5: Watch Me Thrive! A Compendium of Screening Measures for Young Children](https://www.acf.hhs.gov/sites/default/files/ecd/screening_compendium_march2014.pdf)
-- [Focus First Vision Screenings](https://impactamerica.com/focusfirst/): Vision screenings for centers serving low-income families, operated by The Center for Ethics and Social Responsibility. Call Impact America to schedule appointments at 205 934-0064
-- [Ages and Stages Questionnaire through Help Me Grow Alabama](https://helpmegrowalabama.org/families/developmental-screenings/)
-
 ## Parent Handbook Verification
 
-> To sign this, print page 36 of the [Parent Handbook PDF](/documents/parent-handbook.pdf).
+> To sign this, print page 34 of the [Parent Handbook PDF](/documents/parent-handbook.pdf).
 
-Written and signed verification stating that parents/guardians/caregivers have read the Parent Handbook must be in each student’s file in the school.
+Written and signed verification that parents/guardians/caregivers have read this Parent Handbook must be in each student’s file in Auburn Montessori School.
 
-I have read the Parent Handbook. I understand that I must comply with these regulations while my child is enrolled at The Children’s House - Auburn Montessori. Failure to do so could result in your child being expelled from school.
+I have read the Parent Handbook. I understand that I must comply with these regulations while my child, (name of child), is enrolled at The Children’s House - Auburn Montessori, located at 231 E. Drake Ave, Auburn, AL 36830. Failure to comply with these regulations could result in my child/children being expelled from The Children’s House - Auburn Montessori.
+
+Signature of parent/guardian/caregiver: [signature]

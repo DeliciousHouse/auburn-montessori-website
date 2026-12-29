@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import fees from '../data/fees-hours.json';
+import nextFees from '../data/fees-hours-2027-2028.json';
 import Accordion from '../components/Accordion.astro';
 import Icon from '../components/Icon.astro';
 import { buildFaqSchema } from '../lib/schema';
@@ -12,6 +13,16 @@ function formatDate(iso: string): string {
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   } catch { return iso; }
 }
+
+const dollars = (amount: number) => `$${amount.toLocaleString('en-US')}`;
+const nextYearRows = [
+  { label: 'Program hours', cells: nextFees.programs.map((p) => p.hours) },
+  { label: 'Monthly tuition', cells: nextFees.programs.map((p) => dollars(p.monthlyTuition)) },
+  { label: 'Annual enrollment fee', cells: nextFees.programs.map((p) => `${dollars(p.annualEnrollmentFee)}, due ${nextFees.enrollmentDue}`) },
+  { label: 'One-time registration fee', cells: nextFees.programs.map(() => dollars(nextFees.registrationFee)) },
+  { label: 'Meal plan, paid once a year', cells: nextFees.programs.map((p) => `${dollars(p.mealPlanPerYear)}, due ${nextFees.mealPlanDue[0]}`) },
+  { label: 'Meal plan, paid twice a year', cells: nextFees.programs.map((p) => nextFees.mealPlanDue.map((due) => `${dollars(p.mealPlanPerYear / 2)} due ${due}`).join(' and ')) },
+];
 
 const mealPlanRows = fees.programs.flatMap((p) =>
   p.mealPlanOptions.map((m) => ({ program: p.name, hours: p.hours, option: m.name, amount: m.amountPerYear, notes: m.notes }))
@@ -32,7 +43,7 @@ const faqEntries = [
   },
   {
     question: 'What are tuition and fees?',
-    answer: `Monthly tuition currently ranges from $${minTuition} to $${maxTuition}, with a one-time $${fees.registrationFee.amount} registration fee and annual enrollment fees by program (currently $${enrollmentRange}).`
+    answer: `Monthly tuition currently ranges from $${minTuition} to $${maxTuition} for ${fees.effectiveSchoolYear}, with a one-time $${fees.registrationFee.amount} registration fee and annual enrollment fees by program (currently $${enrollmentRange}). For ${nextFees.schoolYear}, monthly tuition ranges from ${dollars(Math.min(...nextFees.programs.map((p) => p.monthlyTuition)))} to ${dollars(Math.max(...nextFees.programs.map((p) => p.monthlyTuition)))}.`
   },
   {
     question: 'Are meals included?',
@@ -71,6 +82,7 @@ const faqSchema = buildFaqSchema(faqEntries);
           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14m0 0l-5-5m5 5l5-5M5 19h14"/></svg>
           Download Official PDF
         </a>
+        <a class="btn btn-primary btn-sm" href="#fees-2027-2028">See 2027-2028 fees</a>
       </div>
 
       <!-- Key facts cards: registration first, monthly tuition last -->
@@ -99,11 +111,11 @@ const faqSchema = buildFaqSchema(faqEntries);
 
       <!-- Programs table -->
       <div class="mt-10">
-        <h2 class="section-heading">Programs</h2>
+        <h2 class="section-heading">Programs, {fees.effectiveSchoolYear}</h2>
         <p class="section-subheading">Hours, tuition, and enrollment fees by program</p>
         <p class="mt-1 text-xs" style="color: var(--color-text-muted);">The cost of the enrollment fee for each program is non-refundable.</p>
         <div class="mt-5 overflow-x-auto rounded-xl border bg-white" style="border-color: var(--color-border);">
-          <table class="data-table table-cards w-full min-w-[42rem]">
+          <table class="data-table table-cards w-full md:min-w-[42rem]">
             <caption class="sr-only">Program hours, tuition, enrollment fee, and late pickup policy by program</caption>
             <thead>
               <tr>
@@ -139,7 +151,7 @@ const faqSchema = buildFaqSchema(faqEntries);
         <h2 class="section-heading">Meal Plan</h2>
         <p class="section-subheading">{fees.mealProvider}</p>
         <div class="mt-5 overflow-x-auto rounded-xl border bg-white" style="border-color: var(--color-border);">
-            <table class="data-table table-cards w-full min-w-[32rem]">
+            <table class="data-table table-cards w-full md:min-w-[32rem]">
             <caption class="sr-only">Meal plan options and amounts by program</caption>
             <thead>
               <tr>
@@ -164,6 +176,34 @@ const faqSchema = buildFaqSchema(faqEntries);
           </table>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Next school year -->
+  <div class="section-band" id="fees-2027-2028" style="scroll-margin-top: 5rem;">
+    <div class="container-page">
+      <h2 class="section-heading">{nextFees.schoolYear} fees</h2>
+      <p class="section-subheading">For the school year {nextFees.term}. All fees are non-refundable.</p>
+      <div class="mt-5 overflow-x-auto rounded-xl border bg-white" style="border-color: var(--color-border);">
+        <table class="data-table table-cards w-full md:min-w-[42rem]">
+          <caption class="sr-only">{nextFees.schoolYear} program hours, tuition, enrollment, registration, and meal plan fees by program</caption>
+          <thead>
+            <tr>
+              <th scope="col">Fees &amp; hours</th>
+              {nextFees.programs.map((p) => <th scope="col">{p.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {nextYearRows.map((row) => (
+              <tr>
+                <td data-label="Fees &amp; hours" class="font-semibold" style="color: var(--color-text);">{row.label}</td>
+                {row.cells.map((cell, i) => <td data-label={nextFees.programs[i].name}>{cell}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <a class="btn btn-outline btn-sm mt-4" href={nextFees.pdfPath} download>Download {nextFees.schoolYear} PDF</a>
     </div>
   </div>
 

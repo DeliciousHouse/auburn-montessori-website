@@ -1,0 +1,34 @@
+{
+  "schoolYear": "2027-2028",
+  "term": "August 2027 - May 2028",
+  "pdfPath": "/documents/fees-hours-2027-2028.pdf",
+  "registrationFee": 50,
+  "enrollmentDue": "February 5, 2027",
+  "mealPlanDue": [
+    "July 1, 2027",
+    "January 1, 2028"
+  ],
+  "programs": [
+    {
+      "name": "Part Time Pre-K",
+      "hours": "7:30am - 12:00pm",
+      "monthlyTuition": 680,
+      "annualEnrollmentFee": 550,
+      "mealPlanPerYear": 1100
+    },
+    {
+      "name": "Full Time Pre-K",
+      "hours": "7:15am - 5:15pm",
+      "monthlyTuition": 905,
+      "annualEnrollmentFee": 600,
+      "mealPlanPerYear": 1600
+    },
+    {
+      "name": "K - 3rd Grade",
+      "hours": "8:00am - 5:30pm",
+      "monthlyTuition": 1100,
+      "annualEnrollmentFee": 700,
+      "mealPlanPerYear": 1600
+    }
+  ]
+}
