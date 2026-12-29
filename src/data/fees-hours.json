@@ -21,7 +21,6 @@
   "paymentFeePolicy": "Tuition is due at the 1st of each month and is delinquent on the 15th day of the month. A $20 late fee is applied to late payments.",
   "latePickUpFeePolicy": "All children must be picked up no later than their designated pick up times. A late fee of $1/minute will be applied.",
   "returnedChecksPolicy": "$20 Bank Fee will be applied to any returned checks.",
-  "mealProvider": "Healthy hot lunches, AM and PM snacks provided by Greens and Beans.",
   "programs": [
     {
       "name": "Part Time (3 - 4 year old rates)",
