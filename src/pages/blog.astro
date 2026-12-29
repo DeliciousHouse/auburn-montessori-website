@@ -1,0 +1,33 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { formatDate, getPosts } from '../lib/blog';
+
+const posts = await getPosts();
+---
+
+<Layout
+  title="Blog"
+  description="Montessori ideas for home, preschool readiness, and school life from Auburn Montessori School in Auburn, Alabama."
+  heroTitle="Blog"
+  heroLead="Montessori ideas for home, getting ready for preschool, and life at school."
+>
+  <div class="section-band">
+    <div class="container-page grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {posts.map(({ id, data }) => (
+        <article class="card relative flex flex-col overflow-hidden">
+          {data.image && (
+            <Picture formats={['webp']} fallbackFormat="jpeg" src={data.image} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw" class="aspect-video w-full object-cover" />
+          )}
+          <div class="card-body">
+            <time class="text-xs" style="color: var(--color-text-muted);" datetime={data.pubDate.toISOString().slice(0, 10)}>{formatDate(data.pubDate)}</time>
+            <h2 class="mt-2 text-lg font-bold" style="color: var(--color-text);">
+              <a class="no-underline after:absolute after:inset-0 hover:underline" href={`/blog/${id}`}>{data.title}</a>
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed" style="color: var(--color-neutral-700);">{data.description}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>
