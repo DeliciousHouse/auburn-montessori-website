@@ -24,10 +24,6 @@ const nextYearRows = [
   { label: 'Meal plan, paid twice a year', cells: nextFees.programs.map((p) => nextFees.mealPlanDue.map((due) => `${dollars(p.mealPlanPerYear / 2)} due ${due}`).join(' and ')) },
 ];
 
-const mealPlanRows = fees.programs.flatMap((p) =>
-  p.mealPlanOptions.map((m) => ({ program: p.name, hours: p.hours, option: m.name, amount: m.amountPerYear, notes: m.notes }))
-);
-
 const minTuition = Math.min(...fees.programs.map((p) => p.monthlyTuition));
 const maxTuition = Math.max(...fees.programs.map((p) => p.monthlyTuition));
 const enrollmentRange = fees.programs.length
@@ -47,7 +43,7 @@ const faqEntries = [
   },
   {
     question: 'Are meals included?',
-    answer: 'Meal plans are offered through Greens and Beans with annual options that are listed on this page.'
+    answer: 'Meal plans are offered through Greens and Beans. Prices and due dates are in the official Fees and Hours PDFs on this page.'
   },
   {
     question: 'When is tuition due?',
@@ -139,37 +135,6 @@ const faqSchema = buildFaqSchema(faqEntries);
                   <td data-label="Enrollment">${p.annualEnrollmentFee}</td>
                   <td data-label="Due">{formatDate(p.annualEnrollmentFeeDue)}</td>
                   <td data-label="Late Pickup">{p.latePickupPolicy}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Meal Plan table -->
-      <div class="mt-10">
-        <h2 class="section-heading">Meal Plan</h2>
-        <p class="section-subheading">{fees.mealProvider}</p>
-        <div class="mt-5 overflow-x-auto rounded-xl border bg-white" style="border-color: var(--color-border);">
-            <table class="data-table table-cards w-full md:min-w-[32rem]">
-            <caption class="sr-only">Meal plan options and amounts by program</caption>
-            <thead>
-              <tr>
-                <th scope="col">Program</th>
-                <th scope="col">Hours</th>
-                <th scope="col">Option</th>
-                <th scope="col">Amount / Year</th>
-                <th scope="col">Due</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mealPlanRows.map((row) => (
-                <tr>
-                  <td data-label="Program">{row.program}</td>
-                  <td data-label="Hours">{row.hours}</td>
-                  <td data-label="Option" class="font-semibold" style="color: var(--color-text);">{row.option}</td>
-                  <td data-label="Amount">${row.amount}</td>
-                  <td data-label="Due">{row.notes}</td>
                 </tr>
               ))}
             </tbody>
