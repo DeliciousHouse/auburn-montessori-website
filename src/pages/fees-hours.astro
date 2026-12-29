@@ -16,6 +16,7 @@ function formatDate(iso: string): string {
 
 const dollars = (amount: number) => `$${amount.toLocaleString('en-US')}`;
 const nextYearRows = [
+  { label: 'Program hours', cells: nextFees.programs.map((p) => p.hours) },
   { label: 'Monthly tuition', cells: nextFees.programs.map((p) => dollars(p.monthlyTuition)) },
   { label: 'Annual enrollment fee', cells: nextFees.programs.map((p) => `${dollars(p.annualEnrollmentFee)}, due ${nextFees.enrollmentDue}`) },
   { label: 'One-time registration fee', cells: nextFees.programs.map(() => dollars(nextFees.registrationFee)) },
@@ -185,17 +186,17 @@ const faqSchema = buildFaqSchema(faqEntries);
       <p class="section-subheading">For the school year {nextFees.term}. All fees are non-refundable.</p>
       <div class="mt-5 overflow-x-auto rounded-xl border bg-white" style="border-color: var(--color-border);">
         <table class="data-table table-cards w-full md:min-w-[42rem]">
-          <caption class="sr-only">{nextFees.schoolYear} tuition, enrollment, registration, and meal plan fees by program</caption>
+          <caption class="sr-only">{nextFees.schoolYear} program hours, tuition, enrollment, registration, and meal plan fees by program</caption>
           <thead>
             <tr>
-              <th scope="col">Fee</th>
-              {nextFees.programs.map((p) => <th scope="col">{p.name}<span class="block font-normal">{p.hours}</span></th>)}
+              <th scope="col">Fees &amp; hours</th>
+              {nextFees.programs.map((p) => <th scope="col">{p.name}</th>)}
             </tr>
           </thead>
           <tbody>
             {nextYearRows.map((row) => (
               <tr>
-                <td data-label="Fee" class="font-semibold" style="color: var(--color-text);">{row.label}</td>
+                <td data-label="Fees &amp; hours" class="font-semibold" style="color: var(--color-text);">{row.label}</td>
                 {row.cells.map((cell, i) => <td data-label={nextFees.programs[i].name}>{cell}</td>)}
               </tr>
             ))}
