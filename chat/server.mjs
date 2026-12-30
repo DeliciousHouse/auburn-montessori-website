@@ -106,7 +106,7 @@ export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), all
   const { system, links, site } = knowledge;
   const school = `Please call the school at ${site.phone} or email ${site.email}.`;
 
-  async function ask(messages, session) {
+  async function ask(messages, session, settle) {
     const start = Date.now();
     const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full' });
     // Hermes keeps its own history, so personal details come out before anything is sent.
@@ -151,7 +151,9 @@ export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), all
         return send(429, { error: `That's a lot of questions in one hour. ${school}` });
       }
       const session = /^[\w-]{8,64}$/.test(input.session) ? input.session : 'none';
-      return send(200, await ask(messages, session));
+      const settle = budget.reserve(REQUEST_RESERVE);
+      if (!settle) return send(503, resting);
+      return send(200, await ask(messages, session, settle));
     } catch (error) {
       console.error('chat', /^Hermes \d+$/.test(error.message) ? error.message : error.name);
       if (!response.headersSent) send(502, { error: `Something went wrong. ${school}` });
