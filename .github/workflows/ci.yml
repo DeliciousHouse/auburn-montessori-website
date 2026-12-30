@@ -35,7 +35,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Browser inquiry routing (synthetic data)
+      - name: Browser inquiry routing and chat window (synthetic data)
         run: npm run test:browser
 
       - name: Build shipping image

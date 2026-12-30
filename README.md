@@ -78,19 +78,25 @@ To roll back, revert the site commit on `main` through the normal review/deploy 
 
 ### School chat
 
-`chat/` is a small service that answers visitors' questions through a Hermes agent on the same server. Its school reference material comes from the public files in `src/data/` and `chat/calendar.md`. nginx passes `/api/chat` to it. The website runs without the chat service.
+`chat/` is a small service that answers visitors' questions through a Hermes agent on the same server. Its school reference material comes from the public files in `src/data/` and `chat/calendar.md`. nginx passes `/api/chat` and `/api/tour` to it. The website runs without the chat service.
 
 Use the dedicated Hermes profile `school-chat` with no tools, plugins or memory, reachable only from the Docker network. These are requirements for the VPS setup, not guarantees enforced by the website.
 
 The service reads `/var/lib/auburn-montessori-website/chat/config.json` (owner uid 1000, mode 400). After changing it, run `docker compose restart chat`:
 
 ```json
-{ "hermesUrl": "http://<docker gateway>:<port>", "hermesKey": "...", "langfuse": { "baseUrl": "https://...", "publicKey": "...", "secretKey": "..." } }
+{ "hermesUrl": "http://<docker gateway>:<port>", "hermesKey": "...", "langfuse": { "baseUrl": "https://...", "publicKey": "...", "secretKey": "..." }, "tour": { "resendKey": "...", "from": "Auburn Montessori website <...>" } }
 ```
 
-The page shows "Ask a question" if `GET /api/chat` reports `ready: true` on page load. Readiness requires both a non-blank `hermesKey` and an absolute HTTP(S) `hermesUrl` without credentials, a query or a fragment, as well as remaining daily capacity. A failed model request hides the button on new page loads for one minute, or until a model request succeeds. The check does not contact the model or verify the key, so it cannot detect an outage before a request fails or confirm recovery when the minute expires.
+The page shows "Ask a question" if `GET /api/chat` reports `ready: true` on page load. Readiness requires both a non-blank `hermesKey` and an absolute HTTP(S) `hermesUrl` without credentials, a query or a fragment, as well as remaining daily capacity. A failed model request hides the button on new page loads for one minute, or until a model request succeeds. The check does not contact the model or verify the key, so it cannot detect an outage before a request fails or confirm recovery when the minute expires. The same answer has `tour` (the tour form can send email) and `limit` (not ready only because today's questions are used up).
 
-Limits: 500 characters per question, 20 questions per hour per visitor address, and 200 model requests per UTC day across all visitors. The counters are in memory and reset when the chat service restarts. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
+`POST /api/chat` answers with one JSON object, or, with `"stream": true`, with one JSON object per line: `{"text"}` pieces, then a last `{"done", "answer", "links"}` or `{"error"}`. The final answer replaces the pieces shown so far. No proxy in front may buffer this response; the service sends `X-Accel-Buffering: no`.
+
+`POST /api/tour` emails a tour request from the chat window through Resend to the `email` in the inquiry contact file (mounted at `/run/contact/inquiry-contact.json`). It needs `tour` in `config.json`, with a sender on a domain verified in Resend. Without that or a valid contact file the form stays off. The parent gets no confirmation email. What a parent enters is not sent to the AI or written to a log. After replacing the contact file by rename, recreate the chat container too.
+
+With `langfuse` set, each question is logged with the emails and phone numbers it recognizes removed, plus `stop_reason` (`answered`, `blocked` or `failed`), `links`, and `gap`: `true` when the school information did not have the answer. A tour request is logged only as `tour-request` with `result` `sent` or `failed`. Health checks use a session id starting with `healthcheck-`.
+
+Limits: 500 characters per question, 20 questions per hour per visitor address, and 200 model requests per UTC day across all visitors. Tour requests: 3 per hour per visitor address and 30 per UTC day. The counters are in memory and reset when the chat service restarts. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
 
 ### One-time VPS setup
 

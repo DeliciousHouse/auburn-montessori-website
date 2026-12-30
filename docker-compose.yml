@@ -26,6 +26,13 @@ services:
         read_only: true
         bind:
           create_host_path: true
+      # Where tour requests from the chat are emailed: the same file the website uses.
+      - type: bind
+        source: /var/lib/auburn-montessori-website/contact/inquiry-contact.json
+        target: /run/contact/inquiry-contact.json
+        read_only: true
+        bind:
+          create_host_path: false
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
