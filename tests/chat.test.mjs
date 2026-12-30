@@ -11,7 +11,7 @@ import { cleanMessages, costOf, createApp, createBudget, createLimiter, redact }
 const data = new URL('../src/data/', import.meta.url);
 const knowledge = loadKnowledge(data);
 const temp = () => join(mkdtempSync(join(tmpdir(), 'chat-')), 'budget.json');
-const usage = { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 20000 };
+const usage = { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 20000, inference_geo: 'global' };
 
 async function start({ reply = { answer: 'Tuition is $650.', links: ['/fees-hours', 'https://evil.example', '/fees-hours'] }, stop = 'end_turn', cap = 5, limit = 20, client, ...rest } = {}) {
   const calls = [];
@@ -79,9 +79,9 @@ test('one visitor hitting the limit does not block another', async (t) => {
   assert.equal((await ask(undefined, { 'x-real-ip': '203.0.113.2' })).status, 200);
 });
 
-test('the chat switches itself off without a key or once the month is spent', async (t) => {
+test('the chat switches itself off without a key or once it cannot cover another call', async (t) => {
   const none = await start({ client: null });
-  const spent = await start({ cap: costOf(usage) });
+  const spent = await start({ cap: 0.69575 }); // One worst-case request, before actual usage is charged.
   t.after(() => { none.app.close(); spent.app.close(); });
   assert.deepEqual(await (await fetch(none.url)).json(), { ready: false });
   assert.equal((await none.ask()).status, 503);
@@ -89,6 +89,62 @@ test('the chat switches itself off without a key or once the month is spent', as
   assert.equal((await spent.ask()).status, 200);
   assert.deepEqual(await (await fetch(spent.url)).json(), { ready: false });
   assert.equal((await spent.ask()).status, 503);
+  assert.equal(spent.calls.length, 1);
+});
+
+test('in-flight calls reserve budget on disk before a second request can enter', async (t) => {
+  const file = temp();
+  const cap = 0.9;
+  let release;
+  const hold = new Promise((resolve) => { release = resolve; });
+  let entered;
+  const firstEntered = new Promise((resolve) => { entered = resolve; });
+  let calls = 0;
+  const client = { messages: { create: async () => {
+    if (++calls === 1) { entered(); await hold; }
+    return { usage, stop_reason: 'refusal' };
+  } } };
+  const { app, ask, url } = await start({ client, budget: createBudget(file, cap) });
+  t.after(() => { release(); app.close(); });
+  const pending = ask();
+  await firstEntered;
+  assert.equal(createBudget(file, cap).left(), 0.20425);
+  assert.deepEqual(await (await fetch(url)).json(), { ready: false });
+  assert.equal((await ask()).status, 503);
+  assert.equal(calls, 1);
+  release();
+  assert.equal((await pending).status, 200);
+  assert.equal(createBudget(file, cap).left(), 0.89965);
+  assert.equal((await ask()).status, 200);
+  assert.equal(calls, 2);
+});
+
+test('a failed provider call leaves its reservation charged after restart', async (t) => {
+  const file = temp();
+  const { app, ask } = await start({ reply: new Error('timeout'), budget: createBudget(file, 1) });
+  t.after(() => app.close());
+  assert.equal((await ask()).status, 502);
+  assert.equal(createBudget(file, 1).left(), 0.30425);
+  assert.equal((await ask()).status, 503);
+});
+
+test('a late provider response does not change the new UTC month balance', async (t) => {
+  const file = temp();
+  let date = new Date('2027-01-31T23:59:59Z');
+  const budget = createBudget(file, 1, () => date);
+  const client = { messages: { create: async () => {
+    date = new Date('2027-02-01T00:00:00Z');
+    return { usage, stop_reason: 'refusal' };
+  } } };
+  const { app, ask } = await start({ client, budget });
+  t.after(() => app.close());
+  assert.equal((await ask()).status, 200);
+  assert.equal(budget.left(), 1);
+  assert.equal(createBudget(file, 1, () => date).left(), 1);
+});
+
+test('long-context pricing counts cache tokens and US-only inference', () => {
+  assert.equal(costOf({ input_tokens: 1, cache_creation_input_tokens: 100000, output_tokens: 100, inference_geo: 'us' }), 0.06902555);
 });
 
 test('spending survives a restart and starts over each month', () => {

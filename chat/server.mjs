@@ -7,16 +7,33 @@ import Anthropic from '@anthropic-ai/sdk';
 import { loadKnowledge } from './knowledge.mjs';
 
 export const MODEL = 'claude-haiku-5-5';
-// Dollars per million tokens. Update together with MODEL.
+// Claude API list prices and model limits: platform.claude.com/docs/en/models/haiku-5-5/overview
 const PRICE = { input: 0.1, cacheWrite: 0.125, cacheRead: 0.01, output: 0.5 };
+const LONG_CONTEXT = 100_000;
+const LONG_CONTEXT_MULTIPLIER = 5;
+const US_MULTIPLIER = 1.1;
+const MAX_INPUT = 1_000_000;
+const MAX_OUTPUT = 3000;
+const USD_UNITS = 1e10; // Keep the ledger exact to a tenth of a nanodollar, including regional rates.
+// Reserve against the full 1M-token context at the highest applicable input rate (5m cache writes).
+const REQUEST_RESERVE = Math.ceil((MAX_INPUT * PRICE.cacheWrite + MAX_OUTPUT * PRICE.output) *
+  LONG_CONTEXT_MULTIPLIER * US_MULTIPLIER * (USD_UNITS / 1e6)) / USD_UNITS;
 const MAX_CHARS = 500; // one question
 const MAX_TURNS = 9; // messages sent along, the new question included
 const PER_HOUR = 20; // questions per visitor address
 const HOUR = 3_600_000;
 
 export function costOf(usage) {
-  return ((usage.input_tokens ?? 0) * PRICE.input + (usage.cache_creation_input_tokens ?? 0) * PRICE.cacheWrite
-    + (usage.cache_read_input_tokens ?? 0) * PRICE.cacheRead + (usage.output_tokens ?? 0) * PRICE.output) / 1e6;
+  const { input_tokens: input, cache_creation_input_tokens, cache_read_input_tokens, output_tokens: output, inference_geo } = usage;
+  const write = cache_creation_input_tokens ?? 0;
+  const read = cache_read_input_tokens ?? 0;
+  if (![input, write, read, output].every((value) => Number.isSafeInteger(value) && value >= 0)) {
+    throw new TypeError('Invalid model usage');
+  }
+  const tier = input + write + read > LONG_CONTEXT ? LONG_CONTEXT_MULTIPLIER : 1;
+  const region = inference_geo === 'global' ? 1 : US_MULTIPLIER;
+  const cost = (input * PRICE.input + write * PRICE.cacheWrite + read * PRICE.cacheRead + output * PRICE.output) * tier * region / 1e6;
+  return Math.round(cost * USD_UNITS) / USD_UNITS;
 }
 
 export function cleanMessages(value) {
@@ -51,14 +68,40 @@ export function createLimiter(limit = PER_HOUR, now = Date.now) {
 
 export function createBudget(file, cap, now = () => new Date()) {
   const month = () => now().toISOString().slice(0, 7);
+  const units = (usd) => {
+    const value = Math.round(usd * USD_UNITS);
+    if (!Number.isFinite(usd) || usd < 0 || !Number.isSafeInteger(value)) throw new TypeError('Invalid chat budget');
+    return value;
+  };
+  const capUnits = units(cap);
   let state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { month: month(), spent: 0 };
-  const current = () => (state.month === month() ? state : (state = { month: month(), spent: 0 }));
+  units(state.spent);
+  const current = () => {
+    const key = month();
+    return state.month === key ? state : (state = { month: key, spent: 0 });
+  };
+  const save = (month, spent) => {
+    const next = { month, spent: spent / USD_UNITS };
+    writeFileSync(`${file}.tmp`, JSON.stringify(next));
+    renameSync(`${file}.tmp`, file);
+    state = next;
+  };
   return {
-    left: () => cap - current().spent,
+    left: () => (capUnits - units(current().spent)) / USD_UNITS,
     add(cost) {
-      current().spent += cost;
-      writeFileSync(`${file}.tmp`, JSON.stringify(state));
-      renameSync(`${file}.tmp`, file);
+      const { month, spent } = current();
+      save(month, units(spent) + units(cost));
+    },
+    reserve(cost) {
+      const { month, spent } = current();
+      const reserved = units(cost);
+      if (reserved > capUnits - units(spent)) return null;
+      save(month, units(spent) + reserved);
+      // A failed or interrupted call may still be billed; only known usage gives a refund.
+      return (actual) => {
+        const active = current();
+        if (active.month === month) save(month, units(active.spent) - reserved + units(actual));
+      };
     }
   };
 }
@@ -97,23 +140,26 @@ function trace(config, { session, question, answer, usage, cost, start, stop }) 
 export function createApp({ client, knowledge, budget, allow = createLimiter(), langfuse, log = trace }) {
   const { system, links, site } = knowledge;
   const school = `Please call the school at ${site.phone} or email ${site.email}.`;
+  const resting = { error: `The chat is resting right now. ${school}` };
+  const ready = () => Boolean(client) && budget.left() >= REQUEST_RESERVE;
   const format = { type: 'json_schema', schema: {
     type: 'object', additionalProperties: false, required: ['answer', 'links'],
     properties: { answer: { type: 'string' }, links: { type: 'array', items: { type: 'string', enum: Object.keys(links) } } }
   } };
 
-  async function ask(messages, session) {
+  async function ask(messages, session, settle) {
     const start = Date.now();
     const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full' });
     const question = messages.at(-1).content;
     const response = await client.messages.create({
-      model: MODEL, max_tokens: 3000,
+      model: MODEL, max_tokens: MAX_OUTPUT, service_tier: 'standard_only',
       system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
       output_config: { effort: 'medium', format },
       messages: [...messages.slice(0, -1), { role: 'user', content: `<today>${today}</today>\n<question>${question}</question>` }]
     });
     const cost = costOf(response.usage);
-    budget.add(cost);
+    settle(cost);
+    if (cost > REQUEST_RESERVE) throw new RangeError('Model cost exceeded its reservation');
     let result = { answer: `I can't help with that here. ${school}`, links: [] };
     if (response.stop_reason === 'end_turn') {
       const parsed = JSON.parse(response.content.find(({ type }) => type === 'text')?.text ?? '{}');
@@ -133,10 +179,10 @@ export function createApp({ client, knowledge, budget, allow = createLimiter(), 
     };
     try {
       if (request.url !== '/api/chat') return send(404, { error: 'Not found' });
-      if (request.method === 'GET') return send(200, { ready: Boolean(client) && budget.left() > 0 });
+      if (request.method === 'GET') return send(200, { ready: ready() });
       if (request.method !== 'POST') return send(405, { error: 'Not allowed' });
       if (!request.headers['content-type']?.startsWith('application/json')) return send(415, { error: 'Send JSON' });
-      if (!client || budget.left() <= 0) return send(503, { error: `The chat is resting right now. ${school}` });
+      if (!ready()) return send(503, resting);
       let body = '';
       for await (const chunk of request.setEncoding('utf8')) {
         body += chunk;
@@ -150,7 +196,9 @@ export function createApp({ client, knowledge, budget, allow = createLimiter(), 
         return send(429, { error: `That's a lot of questions in one hour. ${school}` });
       }
       const session = /^[\w-]{8,64}$/.test(input.session) ? input.session : 'none';
-      return send(200, await ask(messages, session));
+      const settle = budget.reserve(REQUEST_RESERVE);
+      if (!settle) return send(503, resting);
+      return send(200, await ask(messages, session, settle));
     } catch (error) {
       console.error('chat', error instanceof Anthropic.APIError ? `${error.name} ${error.status}` : error.name);
       if (!response.headersSent) send(502, { error: `Something went wrong. ${school}` });
@@ -164,7 +212,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const config = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
   if (!config.anthropicApiKey) console.error('no API key: the chat stays hidden');
   const app = createApp({
-    client: config.anthropicApiKey ? new Anthropic({ apiKey: config.anthropicApiKey, timeout: 30_000, maxRetries: 1 }) : null,
+    client: config.anthropicApiKey ? new Anthropic({ apiKey: config.anthropicApiKey, timeout: 30_000, maxRetries: 0 }) : null,
     knowledge: loadKnowledge(pathToFileURL(process.env.CHAT_DATA ?? '/app/data/')),
     budget: createBudget(process.env.CHAT_BUDGET_FILE ?? '/state/budget.json', config.monthlyCapUsd ?? 5),
     langfuse: config.langfuse

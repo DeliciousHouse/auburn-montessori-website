@@ -84,7 +84,9 @@ On the VPS, create `/var/lib/auburn-montessori-website/chat/config.json` (owner 
 { "anthropicApiKey": "...", "monthlyCapUsd": 5, "langfuse": { "baseUrl": "https://...", "publicKey": "...", "secretKey": "..." } }
 ```
 
-Limits: 500 characters a question, 20 questions an hour per visitor, and the monthly cap. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
+Limits: 500 characters a question and 20 questions an hour per visitor. `monthlyCapUsd` defaults to $5 for this single chat instance. Before sending a request, the service sets aside its maximum modeled cost (about $0.70) in the persistent budget file, then replaces it with the cost of the reported usage. The chat stops accepting questions if the remaining balance cannot cover another reservation. If usage is unknown after an error or restart, the reservation stays charged. The budget counts calls in the UTC month they started, using the model's listed API prices; it is not a cap on the provider's invoice or on other uses of the key.
+
+To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this. To check chat behavior without credentials, run `npm ci --prefix chat` after installing the site's dependencies, then `node --test tests/chat*.test.mjs`.
 
 ### One-time VPS setup
 
