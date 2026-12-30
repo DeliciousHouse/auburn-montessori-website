@@ -39,4 +39,6 @@ jobs:
         run: npm run test:browser
 
       - name: Build shipping image
-        run: docker build --pull --platform linux/amd64 -t ams-website:ci .
+        run: |
+          docker build --pull --platform linux/amd64 -t ams-website:ci .
+          docker build --pull --platform linux/amd64 -f chat/Dockerfile -t ams-chat:ci .

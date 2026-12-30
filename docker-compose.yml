@@ -15,6 +15,24 @@ services:
     networks:
       - docker-stack
 
+  # Answers questions from the public school content. Without a key in config.json it stays up and the site hides the button.
+  chat:
+    image: ghcr.io/delicioushouse/auburn-montessori-website:chat-latest
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /var/lib/auburn-montessori-website/chat
+        target: /run/chat
+        read_only: true
+        bind:
+          create_host_path: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    networks:
+      - docker-stack
+
   # Local development (optional): docker compose --profile dev up
   website-dev:
     image: node:22-alpine
