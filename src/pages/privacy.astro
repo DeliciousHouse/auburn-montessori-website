@@ -5,6 +5,7 @@ import legal from '../data/legal.json';
 
 const sections = [
   { id: 'info', label: 'Information We Collect' },
+  { id: 'ads', label: 'Ads on the Blog' },
   { id: 'third-party', label: 'Third-Party Services' },
   { id: 'chat', label: 'Website Chat' },
   { id: 'changes', label: 'Changes' },
@@ -32,7 +33,7 @@ const sections = [
 
       <!-- Content -->
       <div class="legal-layout flex-1 text-sm leading-relaxed" style="color: var(--color-neutral-700);">
-        <div class="badge mb-4">Last updated {legal.lastUpdated}</div>
+        <div class="badge mb-4">Last updated {legal.privacyUpdated}</div>
 
         <p>
           This website is provided to share information about {site.shortName}. It is a static website and does not
@@ -46,10 +47,27 @@ const sections = [
           complete registration or forms through Brightwheel (see Third-Party Services).
         </p>
         <p>
-          This site does not use client-side analytics, cookies, or tracking scripts for marketing or advertising.
-          Our hosting environment may collect limited technical information in server logs (for example: IP address,
+          Outside our blog, this site does not use client-side analytics, cookies, or tracking scripts for marketing
+          or advertising. Our hosting environment may collect limited technical information in server logs (for example: IP address,
           device/browser type, and the pages requested) for security and operational purposes. We do not use that
           data to identify individuals.
+        </p>
+
+        <h2 id="ads">Ads on the Blog</h2>
+        <p>
+          Our blog posts may show ads from Google AdSense. We do not place ads on any other page, including admissions,
+          fees, the calendar, the handbook, and contact. We ask Google for non-personalized ads, which are chosen by the
+          topic of the page and your general location rather than your past browsing.
+        </p>
+        <p>
+          When an ad loads, Google and its advertising partners may receive your IP address and use cookies or similar
+          storage, for example to limit how often you see an ad and to prevent fraud. Google also uses cookies to show
+          ads based on visits to this and other websites when personalized ads are on. You can turn off personalized
+          ads in <a class="font-semibold" href="https://myadcenter.google.com/">Google's My Ad Center</a>, or opt out of
+          other companies' advertising cookies at <a class="font-semibold" href="https://optout.aboutads.info/">aboutads.info</a>.
+          Read <a class="font-semibold" href="https://policies.google.com/technologies/partner-sites">how Google uses
+          information from sites that use its services</a>. The school does not choose individual ads, and an ad is not
+          a recommendation from the school.
         </p>
 
         <h2 id="third-party">Third-Party Services</h2>
