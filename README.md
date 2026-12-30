@@ -88,7 +88,7 @@ The service reads `/var/lib/auburn-montessori-website/chat/config.json` (owner u
 { "hermesUrl": "http://<docker gateway>:<port>", "hermesKey": "...", "langfuse": { "baseUrl": "https://...", "publicKey": "...", "secretKey": "..." } }
 ```
 
-The page shows "Ask a question" if `GET /api/chat` reports `ready: true` on page load. Readiness requires a configured model and remaining daily capacity. A failed model request hides the button on new page loads for one minute, or until a model request succeeds. The check does not call the model, so it cannot detect an outage before a request fails or confirm recovery when the minute expires.
+The page shows "Ask a question" if `GET /api/chat` reports `ready: true` on page load. Readiness requires both a non-blank `hermesKey` and an absolute HTTP(S) `hermesUrl` without credentials, a query or a fragment, as well as remaining daily capacity. A failed model request hides the button on new page loads for one minute, or until a model request succeeds. The check does not contact the model or verify the key, so it cannot detect an outage before a request fails or confirm recovery when the minute expires.
 
 Limits: 500 characters per question, 20 questions per hour per visitor address, and 200 model requests per UTC day across all visitors. The counters are in memory and reset when the chat service restarts. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
 

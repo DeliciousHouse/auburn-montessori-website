@@ -48,3 +48,17 @@ test('the real chat entrypoint reports not ready with a key but no model URL', a
   assert.equal(await getReady({}), false, 'empty config remains disabled');
   assert.equal(await getReady({ hermesKey: 'synthetic-no-provider' }), false, 'key alone must not enable chat');
 });
+
+const modelUrl = 'http://127.0.0.1:1';
+
+test('the real chat entrypoint rejects an unusable model URL or key', async () => {
+  for (const hermesUrl of ['', '/relative', 'ftp://127.0.0.1', `${modelUrl}?query=1`, `${modelUrl}#`]) {
+    assert.equal(await getReady({ hermesUrl, hermesKey: 'synthetic-no-provider' }), false, hermesUrl);
+  }
+  assert.equal(await getReady({ hermesUrl: modelUrl }), false, 'URL alone must not enable chat');
+  assert.equal(await getReady({ hermesUrl: modelUrl, hermesKey: ' ' }), false, 'blank key must not enable chat');
+});
+
+test('the real chat entrypoint reports ready for complete config without contacting the model', async () => {
+  assert.equal(await getReady({ hermesUrl: modelUrl, hermesKey: 'synthetic-no-provider' }), true);
+});

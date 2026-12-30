@@ -55,8 +55,13 @@ export function createDailyCap(limit, now = () => new Date()) {
 
 // The Hermes profile "school-chat" on the same server: no tools, no memory, nothing to go on but this text.
 export function createHermes({ hermesUrl, hermesKey }) {
+  if (typeof hermesKey !== 'string' || !hermesKey.trim()) return null;
+  if (typeof hermesUrl !== 'string' || !/^https?:\/\//i.test(hermesUrl)) return null;
+  const endpoint = URL.parse(hermesUrl);
+  if (!endpoint || endpoint.username || endpoint.password || /[?#]/.test(hermesUrl)) return null;
+  endpoint.pathname = `${endpoint.pathname.replace(/\/+$/, '')}/v1/chat/completions`;
   return async (messages) => {
-    const response = await fetch(`${hermesUrl}/v1/chat/completions`, {
+    const response = await fetch(endpoint, {
       method: 'POST', signal: AbortSignal.timeout(45_000),
       headers: { 'content-type': 'application/json', authorization: `Bearer ${hermesKey}` },
       body: JSON.stringify({ model: 'school-chat', messages })
@@ -173,10 +178,11 @@ export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), all
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // One JSON file, readable only by this service: { "hermesUrl", "hermesKey", "langfuse": { "baseUrl", "publicKey", "secretKey" } }
   const file = process.env.CHAT_CONFIG ?? '/run/chat/config.json';
-  const config = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-  if (!config.hermesKey) console.error('no Hermes key: the chat stays hidden');
+  const config = (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null) ?? {};
+  const model = createHermes(config);
+  if (!model) console.error('missing or invalid Hermes URL or key: the chat stays hidden');
   const app = createApp({
-    model: config.hermesKey ? createHermes(config) : null,
+    model,
     knowledge: loadKnowledge(pathToFileURL(process.env.CHAT_DATA ?? '/app/data/')),
     langfuse: config.langfuse
   });
