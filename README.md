@@ -76,15 +76,17 @@ To roll back, revert the site commit on `main` through the normal review/deploy 
 
 ### School chat
 
-`chat/` is a small service that answers visitors' questions with Claude. It knows only the public files in `src/data/` and `chat/calendar.md`, has no tools, and stores nothing except this month's spending. nginx passes `/api/chat` to it. The website runs normally when it is down, and the "Ask a question" button only appears when it can answer.
+`chat/` is a small service that answers visitors' questions through a Hermes agent on the same server. It knows only the public files in `src/data/` and `chat/calendar.md`. nginx passes `/api/chat` to it. The website runs normally when it is down, and the "Ask a question" button only appears when it can answer.
 
-On the VPS, create `/var/lib/auburn-montessori-website/chat/config.json` (owner uid 1000, mode 400), then run `docker compose restart chat`:
+The agent is the Hermes profile `school-chat`, run by `auburn-school-chat.service` on the VPS. It has no tools, plugins or memory, and listens only on the Docker network. Keep it that way: strangers type into it.
+
+The service reads `/var/lib/auburn-montessori-website/chat/config.json` (owner uid 1000, mode 400). After changing it, run `docker compose restart chat`:
 
 ```json
-{ "anthropicApiKey": "...", "monthlyCapUsd": 5, "langfuse": { "baseUrl": "https://...", "publicKey": "...", "secretKey": "..." } }
+{ "hermesUrl": "http://<docker gateway>:<port>", "hermesKey": "...", "langfuse": { "baseUrl": "https://...", "publicKey": "...", "secretKey": "..." } }
 ```
 
-Limits: 500 characters a question, 20 questions an hour per visitor, and the monthly cap. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
+Limits: 500 characters a question, 20 questions an hour per visitor, and 200 a day in total. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
 
 ### One-time VPS setup
 

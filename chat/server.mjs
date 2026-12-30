@@ -1,23 +1,16 @@
 // The school's website chat. One public endpoint, no tools, no database, no access to anything but public school text.
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
-import Anthropic from '@anthropic-ai/sdk';
 import { loadKnowledge } from './knowledge.mjs';
 
-export const MODEL = 'claude-haiku-5-5';
-// Dollars per million tokens. Update together with MODEL.
-const PRICE = { input: 0.1, cacheWrite: 0.125, cacheRead: 0.01, output: 0.5 };
+const MODEL = 'gpt-6-luna'; // for the log only; the Hermes profile's config.yaml decides
 const MAX_CHARS = 500; // one question
 const MAX_TURNS = 9; // messages sent along, the new question included
 const PER_HOUR = 20; // questions per visitor address
+const PER_DAY = 200; // questions from everyone together
 const HOUR = 3_600_000;
-
-export function costOf(usage) {
-  return ((usage.input_tokens ?? 0) * PRICE.input + (usage.cache_creation_input_tokens ?? 0) * PRICE.cacheWrite
-    + (usage.cache_read_input_tokens ?? 0) * PRICE.cacheRead + (usage.output_tokens ?? 0) * PRICE.output) / 1e6;
-}
 
 export function cleanMessages(value) {
   if (!Array.isArray(value) || value.length === 0 || value.length > MAX_TURNS || value.length % 2 === 0) return null;
@@ -31,7 +24,7 @@ export function cleanMessages(value) {
   return messages;
 }
 
-// Langfuse keeps the question, so take out what identifies a person first.
+// Questions are kept in the logs, so take out what identifies a person first.
 export function redact(text) {
   return text.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]')
     .replace(/[+(]*\d[\d\s().-]{7,}\d/g, (match) => (match.replace(/\D/g, '').length >= 10 ? '[number]' : match));
@@ -49,21 +42,38 @@ export function createLimiter(limit = PER_HOUR, now = Date.now) {
   };
 }
 
-export function createBudget(file, cap, now = () => new Date()) {
-  const month = () => now().toISOString().slice(0, 7);
-  let state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { month: month(), spent: 0 };
-  const current = () => (state.month === month() ? state : (state = { month: month(), spent: 0 }));
-  return {
-    left: () => cap - current().spent,
-    add(cost) {
-      current().spent += cost;
-      writeFileSync(`${file}.tmp`, JSON.stringify(state));
-      renameSync(`${file}.tmp`, file);
-    }
+// ponytail: counted in memory, so a restart starts the day over; keep it in a file if that is ever abused.
+export function createDailyCap(limit, now = () => new Date()) {
+  let state = { day: '', used: 0 };
+  const current = () => {
+    const day = now().toISOString().slice(0, 10);
+    return state.day === day ? state : (state = { day, used: 0 });
+  };
+  return { left: () => limit - current().used, use: () => { current().used += 1; } };
+}
+
+// The Hermes profile "school-chat" on the same server: no tools, no memory, nothing to go on but this text.
+export function createHermes({ hermesUrl, hermesKey }) {
+  return async (messages) => {
+    const response = await fetch(`${hermesUrl}/v1/chat/completions`, {
+      method: 'POST', signal: AbortSignal.timeout(45_000),
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${hermesKey}` },
+      body: JSON.stringify({ model: 'school-chat', messages })
+    });
+    if (!response.ok) throw new Error(`Hermes ${response.status}`);
+    const { choices, usage } = await response.json();
+    return { text: choices?.[0]?.message?.content ?? '', usage: usage ?? {} };
   };
 }
 
-function trace(config, { session, question, answer, usage, cost, start, stop }) {
+// The agent ends every answer with a LINKS line. Without one it is an error text; with a sign of the server in it, a leak.
+export function readReply(text) {
+  const [, answer = '', links = ''] = text.trim().match(/^([\s\S]*?)\s*^LINKS:(.*)$/m) ?? [];
+  if (!answer.trim() || /MEDIA:|data:\w+\/|\/root\b|\/var\/|hermes/i.test(answer)) return null;
+  return { answer: answer.trim(), links: links.split(/[\s,]+/) };
+}
+
+function trace(config, { session, question, answer, usage, start, stop }) {
   if (!config?.publicKey) return Promise.resolve();
   const attribute = (key, value) => ({ key, value: typeof value === 'number' ? { doubleValue: value } : { stringValue: String(value) } });
   const span = {
@@ -74,10 +84,8 @@ function trace(config, { session, question, answer, usage, cost, start, stop }) 
       'langfuse.observation.type': 'generation', 'langfuse.observation.model.name': MODEL,
       'langfuse.observation.input': redact(question), 'langfuse.observation.output': redact(answer),
       'langfuse.observation.usage_details': JSON.stringify({
-        input: usage.input_tokens ?? 0, output: usage.output_tokens ?? 0,
-        cache_read_input_tokens: usage.cache_read_input_tokens ?? 0, cache_creation_input_tokens: usage.cache_creation_input_tokens ?? 0
+        input: usage.prompt_tokens ?? 0, output: usage.completion_tokens ?? 0
       }),
-      'langfuse.observation.cost_details': JSON.stringify({ total: cost }),
       'langfuse.observation.metadata.stop_reason': stop
     }).map(([key, value]) => attribute(key, value))
   };
@@ -94,35 +102,28 @@ function trace(config, { session, question, answer, usage, cost, start, stop }) 
   }).then((r) => { if (!r.ok) console.error('langfuse', r.status); }, (error) => console.error('langfuse', error.name));
 }
 
-export function createApp({ client, knowledge, budget, allow = createLimiter(), langfuse, log = trace }) {
+export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), allow = createLimiter(), langfuse, log = trace }) {
   const { system, links, site } = knowledge;
   const school = `Please call the school at ${site.phone} or email ${site.email}.`;
-  const format = { type: 'json_schema', schema: {
-    type: 'object', additionalProperties: false, required: ['answer', 'links'],
-    properties: { answer: { type: 'string' }, links: { type: 'array', items: { type: 'string', enum: Object.keys(links) } } }
-  } };
 
   async function ask(messages, session) {
     const start = Date.now();
     const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full' });
-    const question = messages.at(-1).content;
-    const response = await client.messages.create({
-      model: MODEL, max_tokens: 3000,
-      system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
-      output_config: { effort: 'medium', format },
-      messages: [...messages.slice(0, -1), { role: 'user', content: `<today>${today}</today>\n<question>${question}</question>` }]
-    });
-    const cost = costOf(response.usage);
-    budget.add(cost);
-    let result = { answer: `I can't help with that here. ${school}`, links: [] };
-    if (response.stop_reason === 'end_turn') {
-      const parsed = JSON.parse(response.content.find(({ type }) => type === 'text')?.text ?? '{}');
-      if (typeof parsed.answer === 'string' && parsed.answer.trim()) {
-        const paths = [...new Set(Array.isArray(parsed.links) ? parsed.links : [])].filter((path) => Object.hasOwn(links, path));
-        result = { answer: parsed.answer.trim(), links: paths.slice(0, 2).map((href) => ({ href, label: links[href] })) };
-      }
-    }
-    void log(langfuse, { session, question, answer: result.answer, usage: response.usage, cost, start, stop: response.stop_reason });
+    // Hermes keeps its own history, so personal details come out before anything is sent.
+    const safe = messages.map(({ role, content }) => ({ role, content: redact(content) }));
+    const question = safe.at(-1).content;
+    cap.use();
+    const { text, usage } = await model([
+      { role: 'system', content: system }, ...safe.slice(0, -1),
+      { role: 'user', content: `<today>${today}</today>\n<question>${question}</question>` }
+    ]);
+    const reply = readReply(text);
+    const paths = [...new Set(reply?.links)].filter((path) => Object.hasOwn(links, path)).slice(0, 2);
+    const result = {
+      answer: reply?.answer ?? `I can't help with that here. ${school}`,
+      links: paths.map((href) => ({ href, label: links[href] }))
+    };
+    void log(langfuse, { session, question, answer: result.answer, usage, start, stop: reply ? 'answered' : 'blocked' });
     return result;
   }
 
@@ -133,10 +134,10 @@ export function createApp({ client, knowledge, budget, allow = createLimiter(), 
     };
     try {
       if (request.url !== '/api/chat') return send(404, { error: 'Not found' });
-      if (request.method === 'GET') return send(200, { ready: Boolean(client) && budget.left() > 0 });
+      if (request.method === 'GET') return send(200, { ready: Boolean(model) && cap.left() > 0 });
       if (request.method !== 'POST') return send(405, { error: 'Not allowed' });
       if (!request.headers['content-type']?.startsWith('application/json')) return send(415, { error: 'Send JSON' });
-      if (!client || budget.left() <= 0) return send(503, { error: `The chat is resting right now. ${school}` });
+      if (!model || cap.left() <= 0) return send(503, { error: `The chat is resting right now. ${school}` });
       let body = '';
       for await (const chunk of request.setEncoding('utf8')) {
         body += chunk;
@@ -152,21 +153,20 @@ export function createApp({ client, knowledge, budget, allow = createLimiter(), 
       const session = /^[\w-]{8,64}$/.test(input.session) ? input.session : 'none';
       return send(200, await ask(messages, session));
     } catch (error) {
-      console.error('chat', error instanceof Anthropic.APIError ? `${error.name} ${error.status}` : error.name);
+      console.error('chat', /^Hermes \d+$/.test(error.message) ? error.message : error.name);
       if (!response.headersSent) send(502, { error: `Something went wrong. ${school}` });
     }
   });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // One JSON file, readable only by this service: { "anthropicApiKey", "monthlyCapUsd", "langfuse": { "baseUrl", "publicKey", "secretKey" } }
+  // One JSON file, readable only by this service: { "hermesUrl", "hermesKey", "langfuse": { "baseUrl", "publicKey", "secretKey" } }
   const file = process.env.CHAT_CONFIG ?? '/run/chat/config.json';
   const config = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-  if (!config.anthropicApiKey) console.error('no API key: the chat stays hidden');
+  if (!config.hermesKey) console.error('no Hermes key: the chat stays hidden');
   const app = createApp({
-    client: config.anthropicApiKey ? new Anthropic({ apiKey: config.anthropicApiKey, timeout: 30_000, maxRetries: 1 }) : null,
+    model: config.hermesKey ? createHermes(config) : null,
     knowledge: loadKnowledge(pathToFileURL(process.env.CHAT_DATA ?? '/app/data/')),
-    budget: createBudget(process.env.CHAT_BUDGET_FILE ?? '/state/budget.json', config.monthlyCapUsd ?? 5),
     langfuse: config.langfuse
   });
   app.listen(process.env.PORT ?? 8787, () => console.log('chat ready'));

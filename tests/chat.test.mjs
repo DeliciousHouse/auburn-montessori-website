@@ -1,23 +1,19 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import GithubSlugger from 'github-slugger';
 import { headingLinks, loadKnowledge } from '../chat/knowledge.mjs';
-import { cleanMessages, costOf, createApp, createBudget, createLimiter, redact } from '../chat/server.mjs';
+import { cleanMessages, createApp, createDailyCap, createLimiter, readReply, redact } from '../chat/server.mjs';
 
 const data = new URL('../src/data/', import.meta.url);
 const knowledge = loadKnowledge(data);
-const temp = () => join(mkdtempSync(join(tmpdir(), 'chat-')), 'budget.json');
-const usage = { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 20000 };
 
-async function start({ reply = { answer: 'Tuition is $650.', links: ['/fees-hours', 'https://evil.example', '/fees-hours'] }, stop = 'end_turn', cap = 5, limit = 20, client, ...rest } = {}) {
+async function start({ reply = { answer: 'Tuition is $650.', links: ['/fees-hours', 'https://evil.example', '/fees-hours'] }, text = `${reply.answer}\nLINKS: ${reply.links?.join(' ')}`, perDay = 200, limit = 20, model } = {}) {
   const calls = [];
   const logs = [];
-  const fake = { messages: { create: async (body) => { calls.push(body); if (reply instanceof Error) throw reply; return { stop_reason: stop, usage, content: [{ type: 'text', text: JSON.stringify(reply) }] }; } } };
-  const app = createApp({ client: client === undefined ? fake : client, knowledge, budget: createBudget(temp(), cap), allow: createLimiter(limit), log: async (_, entry) => logs.push(entry), ...rest });
+  const fake = async (messages) => { calls.push(messages); if (reply instanceof Error) throw reply; return { text, usage: {} }; };
+  const app = createApp({ model: model === undefined ? fake : model, knowledge, cap: createDailyCap(perDay), allow: createLimiter(limit), log: async (_, entry) => logs.push(entry) });
   await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${app.address().port}/api/chat`;
   const ask = (messages = [{ role: 'user', content: 'How much is part time?' }], headers = {}) =>
@@ -44,21 +40,27 @@ test('the chat calendar was copied from the calendar PDF families download', () 
 });
 
 test('an answer keeps only links to pages on this site', async (t) => {
-  const { app, ask, calls, logs } = await start();
+  const { app, ask } = await start();
   t.after(() => app.close());
   const response = await ask();
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { answer: 'Tuition is $650.', links: [{ href: '/fees-hours', label: 'Fees & Hours' }] });
-  assert.equal(calls[0].tools, undefined);
-  assert.equal(logs[0].cost, costOf(usage));
 });
 
-test('a refusal, a cut-off or an empty answer sends people to the school', async (t) => {
-  for (const options of [{ stop: 'refusal' }, { stop: 'max_tokens' }, { reply: { answer: ' ', links: [] } }]) {
-    const { app, ask } = await start(options);
+test('a reply without the LINKS line, or one that shows the server behind it, is never shown', async (t) => {
+  for (const text of ['', 'API call failed: 429', 'LINKS: none', 'MEDIA:/root/x.png\nLINKS: none', 'I run on Hermes\nLINKS: none']) {
+    const { app, ask } = await start({ text });
     t.after(() => app.close());
-    assert.match((await (await ask()).json()).answer, /334-740-6192/);
+    assert.match((await (await ask()).json()).answer, /^I can't help with that here.*334-740-6192/, text);
   }
+  assert.deepEqual(readReply('Yes.\n\nCall us.\nLINKS: none'), { answer: 'Yes.\n\nCall us.', links: ['', 'none'] });
+});
+
+test('emails and phone numbers never reach the agent or the log', async (t) => {
+  const { app, ask, calls, logs } = await start();
+  t.after(() => app.close());
+  await ask([{ role: 'user', content: 'I am a.b@c.org' }, { role: 'assistant', content: 'Hello' }, { role: 'user', content: 'Call (334) 555-0101' }]);
+  assert.doesNotMatch(JSON.stringify([calls[0].slice(1), logs]), /a\.b@|555/);
 });
 
 test('an API failure gives the phone number and no details', async (t) => {
@@ -79,25 +81,25 @@ test('one visitor hitting the limit does not block another', async (t) => {
   assert.equal((await ask(undefined, { 'x-real-ip': '203.0.113.2' })).status, 200);
 });
 
-test('the chat switches itself off without a key or once the month is spent', async (t) => {
-  const none = await start({ client: null });
-  const spent = await start({ cap: costOf(usage) });
-  t.after(() => { none.app.close(); spent.app.close(); });
+test('the chat switches itself off without a key or once the day is used up', async (t) => {
+  const none = await start({ model: null });
+  const busy = await start({ perDay: 1 });
+  t.after(() => { none.app.close(); busy.app.close(); });
   assert.deepEqual(await (await fetch(none.url)).json(), { ready: false });
   assert.equal((await none.ask()).status, 503);
-  assert.deepEqual(await (await fetch(spent.url)).json(), { ready: true });
-  assert.equal((await spent.ask()).status, 200);
-  assert.deepEqual(await (await fetch(spent.url)).json(), { ready: false });
-  assert.equal((await spent.ask()).status, 503);
+  assert.deepEqual(await (await fetch(busy.url)).json(), { ready: true });
+  assert.equal((await busy.ask()).status, 200);
+  assert.deepEqual(await (await fetch(busy.url)).json(), { ready: false });
+  assert.equal((await busy.ask()).status, 503);
 });
 
-test('spending survives a restart and starts over each month', () => {
-  const file = temp();
+test('the daily count starts over the next day', () => {
   let date = new Date('2027-01-31T12:00:00Z');
-  createBudget(file, 5, () => date).add(4);
-  assert.equal(createBudget(file, 5, () => date).left(), 1);
+  const cap = createDailyCap(1, () => date);
+  cap.use();
+  assert.equal(cap.left(), 0);
   date = new Date('2027-02-01T12:00:00Z');
-  assert.equal(createBudget(file, 5, () => date).left(), 5);
+  assert.equal(cap.left(), 1);
 });
 
 test('bad input is turned away', () => {

@@ -1,9 +1,7 @@
 # Built from the repository root: docker build -f chat/Dockerfile .
 FROM node:24-alpine
 WORKDIR /app
-COPY chat/package.json chat/package-lock.json ./
-RUN npm ci --omit=dev && mkdir /state && chown node:node /state
-COPY chat/server.mjs chat/knowledge.mjs chat/calendar.md ./
+COPY chat/package.json chat/server.mjs chat/knowledge.mjs chat/calendar.md ./
 COPY src/data ./data
 USER node
 EXPOSE 8787
