@@ -4,7 +4,6 @@ description: Keep a few familiar parts of the day over winter break, and make th
 pubDate: 2026-12-29
 image: ../../assets/blog/winter-break-routine.webp
 imageAlt: A small backpack and scarf on pegs by a front door, with shoes on the mat and a bowl and shirt drawn on an envelope
-imageIsAi: true
 ---
 
 It's Tuesday. The school bag is still by the door, but nobody needs to be in the car at eight. Over breakfast, your child asks if it's a school day and what you're doing after they eat.

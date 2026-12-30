@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 }
 
 const { post, more } = Astro.props;
-const { title, description, pubDate, image, imageAlt, imageIsAi } = post.data;
+const { title, description, pubDate, image, imageAlt } = post.data;
 const { Content } = await render(post);
 const date = pubDate.toISOString().slice(0, 10);
 const school = { '@type': 'Organization', name: siteInfo.siteName, url: siteInfo.canonicalBaseUrl };
@@ -44,7 +44,6 @@ const school = { '@type': 'Organization', name: siteInfo.siteName, url: siteInfo
         {image && imageAlt && (
           <Picture formats={['webp']} fallbackFormat="jpeg" src={image} alt={imageAlt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 736px, 100vw" class="mt-6 aspect-video w-full rounded-xl object-cover" loading="eager" />
         )}
-        {imageIsAi && <p class="mt-2 text-xs" style="color: var(--color-text-muted);">AI-generated picture</p>}
         <div class="post-text"><Content /></div>
       </article>
 

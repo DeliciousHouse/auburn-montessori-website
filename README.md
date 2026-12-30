@@ -136,7 +136,7 @@ Most content is in `src/data/`:
 - `src/data/programs.json` (Preschool + Elementary program content and images)
 - `src/data/hero-slides.ts` (homepage slideshow images + alt text)
 
-Blog posts are Markdown files in `src/content/blog/`, one per post. The file name becomes the address (`/blog/file-name`). Copy an existing post for the fields at the top; `image` is optional and needs `imageAlt`; set `imageIsAi: true` for a generated picture, which must never show people or the school. State only what the school has published, and use a photo of children only when their family signed the photo release.
+Blog posts are Markdown files in `src/content/blog/`, one per post. The file name becomes the address (`/blog/file-name`). Copy an existing post for the fields at the top; `image` is optional and needs `imageAlt`. A generated picture must never show people or the school. State only what the school has published, and use a photo of children only when their family signed the photo release.
 
 Brightwheel links and photo source options are centralized in:
 
