@@ -1,5 +1,6 @@
 node_modules
 dist
+public/inquiry-contact.json
 .git
 .astro
 npm-debug.log*

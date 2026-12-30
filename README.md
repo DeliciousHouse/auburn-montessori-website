@@ -43,19 +43,36 @@ The production image is built in CI and published to GitHub Container Registry (
 docker compose up -d
 ```
 
-The app listens on port `8080` by default (`APP_PORT` in `.env`). Open `http://localhost:8080`.
+The production service requires the runtime contact file and the external `docker-stack` network described below; the reverse proxy provides access to the service.
 
 ## Docker (local dev)
 
 ```bash
-docker compose --profile dev up --build
+docker compose --profile dev up website-dev
 ```
 
 Open `http://localhost:4321`.
 
 ## Deployment
 
-Deploys run on push to `main`: the GitHub Action builds the image, pushes it to GHCR, then SSHs to the VPS and runs `docker compose pull && docker compose up -d` in `/opt/moms-website`. No local Docker build is required.
+Deploys run on push to `main`: the self-hosted GitHub Actions runner builds and pushes the GHCR image, then runs `docker compose pull && docker compose up -d` from its checkout on the VPS. No local Docker build is required.
+
+### Inquiry contact runtime file
+
+Before deploying, provision `/var/lib/auburn-montessori-website/contact/inquiry-contact.json` on the VPS, outside the checkout and build context. Compose binds **only that file** read-only to `/usr/share/nginx/html/inquiry-contact.json`; it fails rather than creating a missing host path. The file must be readable by nginx in the container and contain a JSON object with string keys `email` and `phone`. The email must be a plain address (no display name or mailto parameters); `phone` is a North American E.164 number (`+1` followed by ten digits). Use the approved values on the host only. They are public to visitors at `/inquiry-contact.json`, but must not be committed, added to the image, or included in test evidence.
+
+The page fetches this same-origin file without caching. If it is missing, invalid, or unreachable, inquiry links and tour submission stay disabled; the separately labelled official school contact still works. After replacing the file by rename, recreate the container so the file bind sees the new inode; verify the links with an authorized browser without sending a message or submitting the tour form.
+
+For local development, use only the reserved synthetic fixture:
+
+```bash
+cp tests/fixtures/inquiry-contact.json public/inquiry-contact.json
+npm run dev
+```
+
+Remove `public/inquiry-contact.json` when finished and before a local build: Astro copies public files into its output. This local path is ignored by Git and excluded from Docker's build context; never put actual contact details there. To test the unavailable state, remove or temporarily rename the synthetic file. The production Compose bind is not needed for the normal Node dev server. `npm run verify` builds the site and runs the synthetic browser tests; Chrome is required.
+
+To roll back, revert the site commit on `main` through the normal review/deploy process. After the reverted image and Compose configuration are running, verify that the previous tour and general-inquiry routing is restored without sending email or submitting a tour. The runtime file can remain outside the checkout; the reverted configuration no longer mounts it.
 
 ### One-time VPS setup
 
@@ -88,7 +105,7 @@ Deploys run on push to `main`: the GitHub Action builds the image, pushes it to 
    docker compose up -d
    ```
 
-6. **Point your reverse proxy** (Caddy, Nginx Proxy Manager, Cloudflare, etc.) at `http://127.0.0.1:8080` (or the host/port you set in `APP_PORT`).
+6. **Connect your reverse proxy** to the external `docker-stack` network and route traffic to the website service on port 80. This Compose file does not publish a host port.
 
 ### GitHub Secrets
 

@@ -5,6 +5,13 @@ services:
     restart: unless-stopped
     environment:
       SITE_URL: ${SITE_URL:-https://auburnmontessori.org}
+    volumes:
+      - type: bind
+        source: /var/lib/auburn-montessori-website/contact/inquiry-contact.json
+        target: /usr/share/nginx/html/inquiry-contact.json
+        read_only: true
+        bind:
+          create_host_path: false
     networks:
       - docker-stack
 
