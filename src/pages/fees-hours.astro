@@ -71,7 +71,7 @@ const faqSchema = buildFaqSchema(faqEntries);
   <!-- Term badge + PDF download -->
   <div class="section-band">
     <div class="container-page">
-      <div class="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div class="flex flex-col items-start gap-3 lg:flex-row lg:flex-wrap lg:items-center">
         <span class="badge badge-brand">Term: {fees.term}</span>
         {fees.lastUpdated ? <span class="badge">Last updated {fees.lastUpdated}</span> : null}
         <a class="btn btn-outline btn-sm btn-icon" href={fees.pdfPath} download>
