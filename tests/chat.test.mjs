@@ -54,7 +54,33 @@ test('a reply without the LINKS line, or one that shows the server behind it, is
     assert.match((await (await ask()).json()).answer, /^I can't help with that here.*334-740-6192/, text);
   }
   assert.equal(readReply('Yes. LINKS: /contact').answer, 'Yes.');
-  assert.deepEqual(readReply('Yes.\n\nCall us.\nLINKS: none'), { answer: 'Yes.\n\nCall us.', links: ['', 'none'] });
+  assert.deepEqual(readReply('Yes.\n\nCall us.\nLINKS: none'), { answer: 'Yes.\n\nCall us.', links: ['', 'none'], gap: false });
+});
+
+test('the GAP mark is logged with the question and never shown', async (t) => {
+  for (const [text, gap, paths] of [
+    ['We do not say.\nLINKS: /contact GAP', true, '/contact'], ['We do not say.\nGAP\nLINKS: none GAP', true, ''],
+    ['We do not say. GAP LINKS: none', true, ''], ['We do not say.\nLINKS: /contact\nGAP', true, '/contact'], ['Tuition is $650.\nLINKS: /fees-hours', false, '/fees-hours']
+  ]) {
+    const { app, ask, logs } = await start({ text });
+    t.after(() => app.close());
+    const reply = await (await ask()).json();
+    assert.doesNotMatch(JSON.stringify(reply), /GAP/);
+    assert.match(reply.answer, /^(We do not say|Tuition is \$650)\.$/);
+    assert.deepEqual([logs[0].gap, logs[0].links.join(' '), logs[0].stop], [gap, paths, 'answered']);
+  }
+  assert.equal(readReply('GAP\nLINKS: none GAP'), null);
+  assert.equal(readReply('Yes.\nLINKS: none GAP\nMore.\nLINKS: none'), null);
+});
+
+test('a failed question is logged without personal details, and a too long body gets an answer', async (t) => {
+  const { app, url, ask, logs } = await start({ reply: new Error('boom') });
+  t.after(() => app.close());
+  await ask([{ role: 'user', content: 'Call (334) 555-0101' }]);
+  const { question, answer, stop, gap, links } = logs[0];
+  assert.deepEqual({ question, answer, stop, gap, links }, { question: 'Call [number]', answer: '', stop: 'failed', gap: false, links: [] });
+  const long = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: 'x'.repeat(20_001) });
+  assert.equal(long.status, 413);
 });
 
 test('emails and phone numbers never reach the agent or the log', async (t) => {
@@ -109,11 +135,11 @@ test('the chat switches itself off without a key or once the day is used up', as
   const none = await start({ model: null });
   const busy = await start({ perDay: 1 });
   t.after(() => { none.app.close(); busy.app.close(); });
-  assert.deepEqual(await (await fetch(none.url)).json(), { ready: false });
+  assert.deepEqual(await (await fetch(none.url)).json(), { ready: false, tour: false, limit: false });
   assert.equal((await none.ask()).status, 503);
-  assert.deepEqual(await (await fetch(busy.url)).json(), { ready: true });
+  assert.deepEqual(await (await fetch(busy.url)).json(), { ready: true, tour: false, limit: false });
   assert.equal((await busy.ask()).status, 200);
-  assert.deepEqual(await (await fetch(busy.url)).json(), { ready: false });
+  assert.deepEqual(await (await fetch(busy.url)).json(), { ready: false, tour: false, limit: true });
   assert.equal((await busy.ask()).status, 503);
 });
 
@@ -144,4 +170,7 @@ test('bad input is turned away', () => {
 
 test('emails and phone numbers are removed before logging', () => {
   assert.equal(redact('Mail me at a.b@c.org or (334) 555-0101, tuition $650 in 2026-2027'), 'Mail me at [email] or [number], tuition $650 in 2026-2027');
+  for (const number of ['334\u2011555\u20110101', '334\u2013555\u20130101', '334/555/0101', '334/555-0101']) assert.equal(redact(`Call ${number} now`), 'Call [number] now', number);
+  // Dates have to reach the AI: "is there school on ..." depends on them.
+  for (const text of ['12/21/2026 - 1/4/2027', '12/21/2026-12/31/2026', '2026/2027']) assert.equal(redact(text), text);
 });

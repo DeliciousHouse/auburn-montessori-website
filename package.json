@@ -11,7 +11,7 @@
     "check": "astro check",
     "test": "node --test tests/*.test.mjs",
     "verify": "npm test && npm run check && npm run build && npm run test:browser",
-    "test:browser": "node --test tests/browser-inquiry.mjs",
+    "test:browser": "node --test tests/browser-inquiry.mjs tests/browser-chat.mjs",
     "astro": "astro",
     "perf:lighthouse:mobile": "node scripts/perf/lighthouse-mobile.mjs"
   },

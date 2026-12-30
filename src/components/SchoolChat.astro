@@ -1,5 +1,15 @@
 ---
 import site from '../data/site.json';
+
+const starters = ['What does it cost?', 'What are your hours?', 'Is there school on Monday?', 'Can I visit the school?'];
+// Lengths match the limits in chat/server.mjs.
+const tourFields = [
+  { name: 'name', label: 'Your name (required)', type: 'text', autocomplete: 'name', maxlength: 100, required: true },
+  { name: 'email', label: 'Email', type: 'email', autocomplete: 'email', maxlength: 254, hint: 'Please give an email or a phone number, so staff can reply.' },
+  { name: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel', maxlength: 30 },
+  { name: 'childAge', label: "Child's age", type: 'text', autocomplete: 'off', maxlength: 40 },
+  { name: 'when', label: 'Days or times that suit you', type: 'text', autocomplete: 'off', maxlength: 200 }
+] as const;
 ---
 
 <div id="school-chat" class="school-chat" hidden data-phone={site.phone} data-email={site.email}>
@@ -11,92 +21,310 @@ import site from '../data/site.json';
     </header>
     <div class="school-chat-log" role="log" tabindex="0" aria-label="Conversation">
       <p class="from-school">Hi! I'm an automated assistant. Ask me about programs, fees, hours, admissions or the handbook.</p>
+      <div class="school-chat-starters">
+        {starters.map((question) => <button type="button" class="btn btn-outline">{question}</button>)}
+      </div>
     </div>
-    <form>
+    <form class="school-chat-ask">
       <label class="sr-only" for="school-chat-question">Your question</label>
       <input id="school-chat-question" name="question" type="text" maxlength="500" autocomplete="off" required placeholder="Type your question" />
       <button class="btn btn-primary btn-sm" type="submit">Send</button>
     </form>
     <p class="school-chat-note">Answers come from AI and can be wrong, so check anything important with the school. Please don't share details about your child. <a href="/privacy#chat">Privacy</a></p>
+
+    <form class="school-chat-tour" aria-labelledby="school-chat-tour-title" aria-describedby="school-chat-tour-intro" novalidate hidden>
+      <button type="button" class="school-chat-back"><span aria-hidden="true">←</span> Back to the chat</button>
+      <h3 id="school-chat-tour-title" tabindex="-1">Request a tour</h3>
+      <p id="school-chat-tour-intro">This goes to the school's staff, who will reply to you. It doesn't book a time.</p>
+      {tourFields.map(({ label, ...field }) => {
+        const id = `school-chat-tour-${field.name}`;
+        const hint = 'hint' in field ? field.hint : null;
+        return (
+          <div>
+            <label for={id}>{label}</label>
+            {hint && <p id="school-chat-tour-hint">{hint}</p>}
+            <input
+              id={id} name={field.name} type={field.type} autocomplete={field.autocomplete} maxlength={field.maxlength} required={'required' in field}
+              aria-describedby={['email', 'phone'].includes(field.name) ? `school-chat-tour-hint ${id}-error` : `${id}-error`}
+            />
+            <p id={`${id}-error`} class="school-chat-error" hidden></p>
+          </div>
+        );
+      })}
+      <div>
+        <label for="school-chat-tour-message">Anything else</label>
+        <textarea id="school-chat-tour-message" name="message" rows="3" maxlength="1000"></textarea>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
+        <label for="school-chat-tour-website">Leave blank</label>
+        <input id="school-chat-tour-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <p class="school-chat-error" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Send request</button>
+      <p class="school-chat-note">Your request isn't shown to the AI assistant. <a href="/privacy#chat">Privacy</a></p>
+    </form>
   </section>
 </div>
 
 <script>
   type Message = { role: 'user' | 'assistant'; content: string };
+  type Reply = { answer?: string; links?: { href: string; label: string }[]; error?: string };
   const root = document.getElementById('school-chat');
   const open = root?.querySelector<HTMLButtonElement>(':scope > button');
   const panel = root?.querySelector<HTMLElement>('section');
   const log = root?.querySelector<HTMLElement>('.school-chat-log');
-  const form = root?.querySelector('form');
+  const starters = root?.querySelector<HTMLElement>('.school-chat-starters');
+  const form = root?.querySelector<HTMLFormElement>('.school-chat-ask');
+  const note = root?.querySelector<HTMLElement>('.school-chat-ask + .school-chat-note');
+  const tour = root?.querySelector<HTMLFormElement>('.school-chat-tour');
 
-  if (root && open && panel && log && form) {
+  if (root && open && panel && log && starters && form && note && tour) {
     const input = form.elements.namedItem('question') as HTMLInputElement;
     const send = form.querySelector('button') as HTMLButtonElement;
     const session = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('');
+    const callUs = `Please call the school at ${root.dataset.phone} or email ${root.dataset.email}.`;
+    // On a phone, focusing a text box opens the keyboard over the conversation, so focus the text around it instead.
+    const touch = matchMedia('(pointer: coarse)').matches;
     let history: Message[] = [];
+    let canTour = false;
 
     // Check availability on page load without sending a question.
-    fetch('/api/chat').then((r) => (r.ok ? r.json() : null)).then((status) => { root.hidden = status?.ready !== true; }).catch(() => {});
+    fetch('/api/chat').then((r) => (r.ok ? r.json() : null)).then((status) => {
+      canTour = status?.tour === true;
+      root.hidden = status?.ready !== true;
+    }).catch(() => {});
+
+    const tourInput = (name: string) => tour.elements.namedItem(name) as HTMLInputElement;
+    const atEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 32;
+    const toEnd = () => { log.scrollTop = log.scrollHeight; };
+
+    const focusView = () => {
+      if (!tour.hidden) (touch ? tour.querySelector('h3') : tourInput('name'))?.focus();
+      else (touch ? log : input).focus({ preventScroll: true });
+    };
+
+    const showTour = (show: boolean) => {
+      tour.hidden = !show;
+      for (const part of [log, form, note]) part.hidden = show;
+      if (!show) toEnd();
+      focusView();
+    };
+
+    // A phone keyboard covers the page without resizing it: keep the open panel in the part that is still visible.
+    const fit = (event?: Event) => {
+      const view = window.visualViewport;
+      if (panel.hidden || !view || view.scale > 1.01) return;
+      root.style.setProperty('--chat-view', `${view.height}px`);
+      root.style.setProperty('--chat-lift', `${Math.max(0, window.innerHeight - view.height - view.offsetTop)}px`);
+      // The form just got shorter: bring the field being filled in back into it.
+      if (event?.type === 'resize' && tour.contains(document.activeElement)) document.activeElement?.scrollIntoView({ block: 'nearest' });
+    };
+    window.visualViewport?.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('scroll', fit);
 
     const toggle = (show: boolean) => {
       panel.hidden = !show;
       open.hidden = show;
       open.setAttribute('aria-expanded', String(show));
-      (show ? input : open).focus();
+      root.removeAttribute('style');
+      fit();
+      if (!show) return open.focus();
+      if (!starters.isConnected) toEnd();
+      focusView();
     };
     open.addEventListener('click', () => toggle(true));
     root.querySelector('.school-chat-close')?.addEventListener('click', () => toggle(false));
     panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') toggle(false); });
 
-    const say = (text: string, from: 'visitor' | 'school') => {
+    const bubble = (text: string, from: 'visitor' | 'school') => {
       const line = document.createElement('p');
       line.className = `from-${from}`;
       line.textContent = text;
+      return line;
+    };
+    const say = (text: string, from: 'visitor' | 'school') => {
+      const line = bubble(text, from);
       log.append(line);
-      log.scrollTop = log.scrollHeight;
+      toEnd();
       return line;
     };
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const question = input.value.trim();
+    // The answer arrives as one JSON line per piece of text and a last line with the finished answer.
+    // Anything refused before the AI is asked comes back as ordinary JSON.
+    const readReply = async (response: Response, onText: (text: string) => void): Promise<Reply> => {
+      if (!response.body || !response.headers.get('content-type')?.startsWith('application/x-ndjson')) return response.json();
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let rest = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        rest += decoder.decode(value, { stream: !done });
+        const lines = rest.split('\n');
+        rest = done ? '' : lines.pop() ?? '';
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const event = JSON.parse(line);
+          if (event.done || event.error) return event;
+          if (typeof event.text === 'string') onText(event.text);
+        }
+        if (done) throw new Error('The answer was cut off');
+      }
+    };
+
+    const ask = async (question: string) => {
       if (!question || send.disabled) return;
-      say(question, 'visitor');
-      input.value = '';
       send.disabled = true;
-      const reply = say('One moment…', 'school');
+      starters.remove();
+      focusView();
+      say(question, 'visitor');
+      const draft = say('One moment…', 'school');
       const messages: Message[] = [...history, { role: 'user', content: question }];
+      let started = false;
+      let data: Reply = {};
       try {
         const response = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ session, messages }),
+          body: JSON.stringify({ session, messages, stream: true }),
           signal: AbortSignal.timeout(70_000)
         });
-        const data = await response.json();
-        reply.textContent = response.ok ? data.answer : data.error;
-        if (response.ok) {
-          history = [...messages, { role: 'assistant' as const, content: String(data.answer).slice(0, 2000) }].slice(-8);
-          for (const { href, label } of data.links ?? []) {
-            if (!/^\/[a-z]/.test(href)) continue;
-            const link = document.createElement('a');
-            link.href = href;
-            link.textContent = label;
-            reply.append(link);
+        data = await readReply(response, (text) => {
+          if (!text) return;
+          const follow = atEnd();
+          if (!started) {
+            // Screen readers skip the draft and hear the finished answer once.
+            started = true;
+            log.setAttribute('aria-busy', 'true');
+            draft.setAttribute('aria-hidden', 'true');
+            draft.textContent = '';
           }
+          draft.append(text);
+          if (follow) toEnd();
+        }) ?? {};
+      } catch { /* the message below covers it */ }
+
+      const answer = !data.error && typeof data.answer === 'string' ? data.answer : '';
+      const reply = bubble(answer || data.error || `Sorry, that didn't go through. ${callUs}`, 'school');
+      if (answer) {
+        history = [...messages, { role: 'assistant' as const, content: answer.slice(0, 2000) }].slice(-8);
+        for (const { href, label } of Array.isArray(data.links) ? data.links : []) {
+          if (!/^\/[a-z]/.test(href)) continue;
+          if (href === '/schedule-a-tour' && canTour) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-primary';
+            button.textContent = 'Request a tour';
+            button.addEventListener('click', () => showTour(true));
+            reply.append(button);
+            continue;
+          }
+          const link = document.createElement('a');
+          link.href = href;
+          link.textContent = label;
+          // On the page being read the browser only scrolls, and the open chat would cover the place it goes to.
+          link.addEventListener('click', () => { if (link.hash && link.pathname === location.pathname) toggle(false); });
+          reply.append(link);
         }
-      } catch {
-        reply.textContent = `Sorry, that didn't go through. Please call the school at ${root.dataset.phone} or email ${root.dataset.email}.`;
       }
+      const follow = atEnd();
+      log.removeAttribute('aria-busy');
+      draft.replaceWith(reply);
+      if (follow) toEnd();
       send.disabled = false;
-      log.scrollTop = log.scrollHeight;
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (send.disabled) return;
+      const question = input.value.trim();
+      input.value = '';
+      void ask(question);
+    });
+    starters.addEventListener('click', (event) => {
+      if (event.target instanceof HTMLButtonElement) void ask(event.target.textContent ?? '');
+    });
+
+    // The tour form goes to the school's staff. Nothing typed in it is added to the conversation the AI sees.
+    const tourSend = tour.querySelector('[type="submit"]') as HTMLButtonElement;
+    const tourError = tour.querySelector('[role="alert"]') as HTMLElement;
+    let sending = false;
+
+    // Same rule as in chat/server.mjs.
+    const phonePattern = /^[+\d\s().,/\p{Pd}]+(?:(?:ext(?:ension)?|x)\.?\s*\d{1,6})?$/iu;
+    const tourProblems = () => {
+      const [name, email, phone] = ['name', 'email', 'phone'].map((field) => tourInput(field).value.trim());
+      const digits = phone.replace(/\D/g, '').length;
+      const found: Record<string, string> = {};
+      if (!name) found.name = 'Please enter your name.';
+      if (!email && !phone) found.email = 'Please enter an email or a phone number.';
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) found.email = 'Please check the email address. It should look like name@example.org.';
+      if (phone && (digits < 10 || digits > 15 || !phonePattern.test(phone))) found.phone = 'Please enter only the phone number, with its area code.';
+      return found;
+    };
+    const markTour = (found: Record<string, string>) => {
+      for (const name of ['name', 'email', 'phone']) {
+        const error = document.getElementById(`school-chat-tour-${name}-error`);
+        if (!error) continue;
+        error.textContent = found[name] ?? '';
+        error.hidden = !found[name];
+        tourInput(name).setAttribute('aria-invalid', String(Boolean(found[name])));
+      }
+    };
+
+    tour.querySelector('.school-chat-back')?.addEventListener('click', () => showTour(false));
+    // While typing, only take away errors that are fixed. New ones wait for Send.
+    tour.addEventListener('input', () => markTour(Object.fromEntries(
+      Object.entries(tourProblems()).filter(([name]) => tourInput(name).getAttribute('aria-invalid') === 'true')
+    )));
+    tour.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      tourError.textContent = '';
+      const found = tourProblems();
+      markTour(found);
+      const first = Object.keys(found)[0];
+      if (first) return tourInput(first).focus();
+
+      // Not "disabled", which would drop keyboard focus.
+      sending = true;
+      tourSend.setAttribute('aria-disabled', 'true');
+      tourSend.textContent = 'Sending…';
+      let sent = false;
+      let error = `We couldn't confirm that your request was sent. ${callUs}`;
+      try {
+        const response = await fetch('/api/tour', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(tour))),
+          signal: AbortSignal.timeout(20_000)
+        });
+        const data = await response.json();
+        sent = response.ok && data.ok === true;
+        if (typeof data.error === 'string') error = data.error;
+      } catch { /* the message above covers it */ }
+      sending = false;
+      tourSend.removeAttribute('aria-disabled');
+      tourSend.textContent = 'Send request';
+
+      const wentBack = tour.hidden;
+      if (sent) {
+        tour.reset();
+        if (!wentBack) showTour(false);
+        const line = say("Thank you! Your tour request was sent to the school's staff, and they will reply to you. No time is booked yet.", 'school');
+        line.tabIndex = -1;
+        if (!wentBack) line.focus();
+      } else {
+        tourError.textContent = error;
+        tourError.scrollIntoView({ block: 'nearest' });
+        if (wentBack) say(error, 'school');
+      }
     });
   }
 </script>
 
 <style is:global>
-  .school-chat { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; }
-  .school-chat-panel { display: flex; flex-direction: column; width: min(24rem, calc(100vw - 2rem)); height: min(32rem, calc(100dvh - 2rem)); overflow: hidden; border: 1px solid var(--color-border); border-radius: 0.75rem; background: #fff; box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); }
+  .school-chat { position: fixed; right: 1rem; bottom: calc(1rem + var(--chat-lift, 0px)); z-index: 40; }
+  .school-chat-panel { container-type: size; display: flex; flex-direction: column; width: min(24rem, calc(100vw - 2rem)); height: min(32rem, calc(var(--chat-view, 100dvh) - 2rem)); overflow: hidden; border: 1px solid var(--color-border); border-radius: 0.75rem; background: #fff; box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); }
   .school-chat[hidden], .school-chat [hidden] { display: none; }
   .school-chat-panel header { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.5rem 0.5rem 1rem; border-bottom: 1px solid var(--color-border); }
   .school-chat-panel h2 { font-size: 1rem; font-weight: 700; color: var(--color-text); }
@@ -105,11 +333,28 @@ import site from '../data/site.json';
   .school-chat-log p { width: fit-content; max-width: 88%; margin-bottom: 0.625rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; font-size: 0.9375rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .school-chat-log .from-school { background: var(--color-neutral-100); color: var(--color-text); }
   .school-chat-log .from-visitor { margin-left: auto; background: var(--color-primary-light); color: var(--color-text); }
-  .school-chat-log a { display: block; padding-top: 0.5rem; font-weight: 600; text-decoration: underline; color: var(--color-primary); }
-  .school-chat form { display: flex; gap: 0.5rem; padding: 0.75rem 1rem 0.5rem; border-top: 1px solid var(--color-border); }
-  .school-chat input { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-500); border-radius: 0.5rem; font-size: 1rem; }
+  .school-chat-log a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: underline; color: var(--color-primary); }
+  .school-chat-log p .btn { display: flex; margin: 0.5rem 0 0.25rem; padding-inline: 0.75rem; overflow-wrap: normal; }
+  .school-chat-starters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .school-chat-starters .btn { padding: 0.375rem 0.5rem; line-height: 1.3; border-color: var(--color-neutral-500); color: var(--color-primary); }
+  .school-chat-ask { display: flex; gap: 0.5rem; padding: 0.75rem 1rem 0.5rem; border-top: 1px solid var(--color-border); }
+  .school-chat :is(input, textarea) { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-500); border-radius: 0.5rem; font-size: 1rem; }
+  .school-chat ::placeholder { color: var(--color-text-subtle); opacity: 1; }
   .school-chat-note { padding: 0 1rem 0.75rem; font-size: 0.75rem; line-height: 1.4; color: var(--color-text-muted); }
   .school-chat-note a { text-decoration: underline; }
+  .school-chat-tour { position: relative; flex: 1; overflow-y: auto; padding: 0.25rem 1rem 1rem; font-size: 0.875rem; line-height: 1.5; color: var(--color-text-muted); }
+  .school-chat-tour > * + * { margin-top: 0.75rem; }
+  .school-chat-tour h3 { margin-top: 0; }
+  .school-chat-tour h3 + p { margin-top: 0.25rem; }
+  .school-chat-tour label { display: block; font-weight: 600; color: var(--color-text); }
+  .school-chat-tour :is(input, textarea) { display: block; width: 100%; margin-top: 0.25rem; }
+  .school-chat-tour [aria-invalid="true"] { border-color: #b91c1c; box-shadow: 0 0 0 1px #b91c1c; }
+  .school-chat-error { margin-top: 0.375rem; font-weight: 600; color: #b91c1c; }
+  .school-chat-error:empty { display: none; }
+  .school-chat-tour .school-chat-note { padding: 0; }
+  .school-chat-back { min-height: 2.75rem; font-weight: 600; color: var(--color-primary); cursor: pointer; }
+  /* With a phone keyboard open there is only room for the conversation and the question box. */
+  @container (max-height: 20rem) { .school-chat-ask + .school-chat-note { display: none; } }
   body:has(.school-chat:not([hidden])) .back-to-top { bottom: 5rem; }
   @media print { .school-chat { display: none; } }
 </style>
