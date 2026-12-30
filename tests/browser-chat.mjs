@@ -108,6 +108,11 @@ try {
     await show();
     await send('Fees?');
     assert.equal(await last(), 'One moment…');
+    const dots = () => page.$$eval('.school-chat-dots i', (all) => all.map((dot) => [dot.offsetWidth > 0, getComputedStyle(dot).animationName]));
+    assert.deepEqual(await dots(), Array(3).fill([true, 'school-chat-dot']));
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    assert.deepEqual(await dots(), Array(3).fill([true, 'none']), 'the dots stand still for people who asked for less motion');
+    await page.emulateMediaFeatures([]);
     release();
     await waitText('Café <img src=x onerror=alert(1)>');
     assert.deepEqual(await page.$eval('.school-chat-log', (log) => [log.getAttribute('aria-busy'), log.lastElementChild.getAttribute('aria-hidden'), log.querySelectorAll('img').length]), ['true', 'true', 0]);
