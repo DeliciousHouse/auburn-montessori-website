@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import test from 'node:test';
-import { createApp, createHermes, readStream } from '../chat/server.mjs';
+import { createApp, createHermes, createStreamGuard, readReply, readStream } from '../chat/server.mjs';
 import './review-stream-final-contract.mjs';
 
 const knowledge = { system: 'School information', links: { '/contact': 'Contact' }, site: { phone: '555-0100', email: 'school@example.org' } };
@@ -29,6 +29,42 @@ const chunk = (content, finish_reason = null, extra = {}) => `data: ${JSON.strin
 const DONE = 'data: [DONE]\n\n';
 const REPLY = [chunk('We open '), chunk('at 7:30, très '), chunk('tôt.\nLINKS: '), chunk('/contact')];
 const hermes = async (t, handler) => createHermes({ hermesUrl: await listen(t, createServer(handler)), hermesKey: 'test-key' });
+
+test('live text appears only below a LINKS line and never holds a forbidden word, however the reply is cut', () => {
+  const BAD = /MEDIA:|data:\w+\/|\/root\b|\/var\/|hermes|LINKS|\bGAP\b/i;
+  const good = ['LINKS: /contact GAP\nWe do not say.\n\nPlease call.', '\nLINKS: none\n\nYes, we do.', 'LINKS: none\nYes.\nLINKS: none'];
+  const leaks = ['See MEDIA:/root/x now', 'A data:image/png;base64,AA here', 'In /root and more', 'At /var/lib/x now', 'I run on Hermes today', '"hermes" is me'].map((text) => `LINKS: none\n${text}`);
+  // None of these is known to be an answer while it is being written.
+  const unmarked = ['Your visit is confirmed for Monday.', 'API call failed: 429 and more', 'Yes, we do.\nLINKS: /contact', 'links: none\nYes, we do.', 'LINKS none\nYes, we do.', 'Sure. LINKS: none\nYes, we do.', 'LINKS: none and no new line'];
+  for (const text of [...good, ...leaks, ...unmarked]) {
+    const splits = [[...text]];
+    for (let i = 0; i <= text.length; i += 1) for (let j = i; j <= text.length; j += 1) splits.push([text.slice(0, i), text.slice(i, j), text.slice(j)]);
+    const reply = readReply(text);
+    for (const pieces of splits) {
+      let shown = '';
+      const guard = createStreamGuard((piece) => { shown += piece; });
+      pieces.forEach(guard);
+      assert.doesNotMatch(shown, BAD, JSON.stringify(pieces));
+      if (unmarked.includes(text)) assert.equal(shown, '', JSON.stringify(pieces));
+      if (good.includes(text)) assert.ok(shown && reply.answer.startsWith(shown), JSON.stringify(pieces));
+    }
+  }
+});
+
+test('a marked answer arrives while it is being written and ends the same as without streaming', async (t) => {
+  let more;
+  const model = await hermes(t, async (request, response) => {
+    response.write(chunk('LINKS: /con') + chunk('tact\nWe open') + chunk(' at 7:30, ') + chunk('très'));
+    await new Promise((resolve) => { more = resolve; });
+    response.end(chunk(' tôt.') + chunk(null, 'stop') + DONE);
+  });
+  const { ask } = await start(t, model);
+  let body = '';
+  for await (const piece of (await ask()).body.pipeThrough(new TextDecoderStream())) { body += piece; more(); } // the rest is written only after the first piece got here
+  const parts = body.trimEnd().split('\n').map((line) => JSON.parse(line));
+  assert.deepEqual(parts.pop(), { done: true, answer: 'We open at 7:30, très tôt.', links: [{ href: '/contact', label: 'Contact' }] });
+  assert.ok(parts.length > 0 && 'We open at 7:30, très tôt.'.startsWith(parts.map(({ text }) => text).join('')));
+});
 
 test('the event stream is read correctly wherever the bytes are cut', async () => {
   const usage = { prompt_tokens: 5, completion_tokens: 7 };

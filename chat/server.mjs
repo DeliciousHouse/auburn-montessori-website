@@ -117,13 +117,49 @@ export async function readStream(body, onText) {
 
 const LEAK = /MEDIA:|data:\w+\/|\/root\b|\/var\/|hermes/i;
 
-// The agent ends every answer with a LINKS line. Without one it is an error text; with a sign of the server in it, a leak.
+// The agent starts every answer with a LINKS line. Without one it is an error text; with a sign of the server in it, a leak.
 // The word GAP on that line, or just below it, means the school information did not have the answer. Visitors never see it.
+// It comes first so that a live answer is known to be one before any of it is shown. One at the end still counts.
 export function readReply(text) {
-  const [, body = '', links = ''] = text.trim().match(/^([\s\S]*?)\s*\bLINKS:(.*)(?:\s+GAP\b\.?)?\s*$/) ?? [];
+  const reply = text.trim();
+  const [, first = '', below = ''] = reply.match(/^LINKS:(.*)\n([\s\S]+)$/) ?? [];
+  const [, body = '', links = ''] = below ? [, below.replace(/\nLINKS:.*$/, ''), first] : reply.match(/^([\s\S]*?)\s*\bLINKS:(.*)(?:\s+GAP\b\.?)?\s*$/) ?? [];
   const answer = body.replace(/\s*\bGAP\b/g, '').trim();
   if (!answer || answer.includes('LINKS:') || LEAK.test(answer)) return null;
   return { answer, links: links.split(/[\s,]+/), gap: /\bGAP\b/.test(text) };
+}
+
+// Passes on an answer while it is being written, but only below a complete LINKS line: without one, readReply may still
+// refuse all of it. Nothing LEAK looks for contains a space, so the last word waits until a space follows it, and
+// everything stops for good at the first word that must not be shown.
+export function createStreamGuard(onText) {
+  let waiting = '';
+  let open = false;
+  let started = false;
+  let stopped = false;
+  return (text) => {
+    if (stopped) return;
+    waiting += text;
+    if (!open) {
+      const [line] = waiting.match(/^\s*[^\n]*\S[^\n]*\n/) ?? [];
+      if (!line) return;
+      if (!line.trimStart().startsWith('LINKS:')) { stopped = true; return; }
+      open = true;
+      waiting = waiting.slice(line.length);
+    }
+    const end = waiting.search(/\s+\S*$/);
+    if (end < 0) return;
+    const words = waiting.slice(0, end).split(/(\s+)/);
+    waiting = waiting.slice(end);
+    const bad = words.findIndex((word) => LEAK.test(word) || /links:/i.test(word) || /\b(?:LINKS|GAP)\b/.test(word));
+    if (bad >= 0) { stopped = true; words.length = bad; }
+    let safe = words.join('');
+    if (stopped) safe = safe.trimEnd();
+    if (!started) safe = safe.trimStart();
+    if (!safe) return;
+    started = true;
+    onText(safe);
+  };
 }
 
 const EMAIL = /^[\w!#$%&'*+/=?^`{|}~-]+(?:\.[\w!#$%&'*+/=?^`{|}~-]+)*@[a-z\d](?:[a-z\d-]*[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]*[a-z\d])?)+$/i;
@@ -244,7 +280,7 @@ export function createApp({
 
   const tourReady = () => Boolean(tour?.ready()) && tourCap.left() > 0;
 
-  async function ask(messages, session, signal) {
+  async function ask(messages, session, { onText, signal } = {}) {
     const start = Date.now();
     const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full' });
     // Hermes keeps its own history, so personal details come out before anything is sent.
@@ -252,11 +288,10 @@ export function createApp({
     const question = safe.at(-1).content;
     let completion;
     try {
-      // Keep the upstream stream cancellable, but never publish text before readReply checks the whole answer.
       completion = await model([
         { role: 'system', content: system }, ...safe.slice(0, -1),
         { role: 'user', content: `<today>${today}</today>\n<question>${question}</question>` }
-      ], signal && { onText: () => {}, signal });
+      ], onText && { onText: createStreamGuard(onText), signal });
     } catch (error) {
       if (signal?.aborted) throw error; // the visitor left; nothing is wrong with the chat
       retryAt = now() + MODEL_RETRY_DELAY;
@@ -340,7 +375,7 @@ export function createApp({
         'content-type': 'application/x-ndjson', 'cache-control': 'no-store', 'x-accel-buffering': 'no', 'x-content-type-options': 'nosniff'
       });
       response.flushHeaders();
-      line({ done: true, ...await ask(messages, session, left.signal) });
+      line({ done: true, ...await ask(messages, session, { onText: (text) => line({ text }), signal: left.signal }) });
       response.end();
     } catch (error) {
       if (left.signal.aborted) return; // nobody is there to read an answer

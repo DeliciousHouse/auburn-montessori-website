@@ -60,7 +60,9 @@ test('a reply without the LINKS line, or one that shows the server behind it, is
 test('the GAP mark is logged with the question and never shown', async (t) => {
   for (const [text, gap, paths] of [
     ['We do not say.\nLINKS: /contact GAP', true, '/contact'], ['We do not say.\nGAP\nLINKS: none GAP', true, ''],
-    ['We do not say. GAP LINKS: none', true, ''], ['We do not say.\nLINKS: /contact\nGAP', true, '/contact'], ['Tuition is $650.\nLINKS: /fees-hours', false, '/fees-hours']
+    ['We do not say. GAP LINKS: none', true, ''], ['We do not say.\nLINKS: /contact\nGAP', true, '/contact'], ['Tuition is $650.\nLINKS: /fees-hours', false, '/fees-hours'],
+    ['LINKS: /contact GAP\nWe do not say.', true, '/contact'], ['LINKS: none\nGAP\n\nWe do not say.', true, ''],
+    ['LINKS: /fees-hours\n\nTuition is $650.\nLINKS: /contact', false, '/fees-hours']
   ]) {
     const { app, ask, logs } = await start({ text });
     t.after(() => app.close());
@@ -69,6 +71,7 @@ test('the GAP mark is logged with the question and never shown', async (t) => {
     assert.match(reply.answer, /^(We do not say|Tuition is \$650)\.$/);
     assert.deepEqual([logs[0].gap, logs[0].links.join(' '), logs[0].stop], [gap, paths, 'answered']);
   }
+  for (const text of ['LINKS: none\n', 'LINKS: none GAP\nGAP', 'LINKS: none\nI run on Hermes.', 'LINKS: none\nOne.\nLINKS: none\nTwo.']) assert.equal(readReply(text), null, text);
   assert.equal(readReply('GAP\nLINKS: none GAP'), null);
   assert.equal(readReply('Yes.\nLINKS: none GAP\nMore.\nLINKS: none'), null);
 });
