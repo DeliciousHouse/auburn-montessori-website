@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { loadKnowledge } from './knowledge.mjs';
 
-const MODEL = 'gpt-6-luna'; // for the log only; the Hermes profile's config.yaml decides
+const MODEL = 'gpt-6.2-sol'; // for the log only; the Hermes profile's config.yaml decides
 const MAX_CHARS = 500; // one question
 const MAX_TURNS = 9; // messages sent along, the new question included
 const PER_HOUR = 20; // questions per visitor address
@@ -68,7 +68,7 @@ export function createHermes({ hermesUrl, hermesKey }) {
 
 // The agent ends every answer with a LINKS line. Without one it is an error text; with a sign of the server in it, a leak.
 export function readReply(text) {
-  const [, answer = '', links = ''] = text.trim().match(/^([\s\S]*?)\s*^LINKS:(.*)$/m) ?? [];
+  const [, answer = '', links = ''] = text.trim().match(/^([\s\S]*?)\s*\bLINKS:(.*)\s*$/) ?? [];
   if (!answer.trim() || /MEDIA:|data:\w+\/|\/root\b|\/var\/|hermes/i.test(answer)) return null;
   return { answer: answer.trim(), links: links.split(/[\s,]+/) };
 }

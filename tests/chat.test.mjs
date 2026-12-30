@@ -53,6 +53,7 @@ test('a reply without the LINKS line, or one that shows the server behind it, is
     t.after(() => app.close());
     assert.match((await (await ask()).json()).answer, /^I can't help with that here.*334-740-6192/, text);
   }
+  assert.equal(readReply('Yes. LINKS: /contact').answer, 'Yes.');
   assert.deepEqual(readReply('Yes.\n\nCall us.\nLINKS: none'), { answer: 'Yes.\n\nCall us.', links: ['', 'none'] });
 });
 
