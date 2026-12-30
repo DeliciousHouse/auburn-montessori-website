@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import test from 'node:test';
-import { createApp, createHermes, createStreamGuard, readReply, readStream } from '../chat/server.mjs';
+import { createApp, createHermes, readStream } from '../chat/server.mjs';
+import './review-stream-final-contract.mjs';
 
 const knowledge = { system: 'School information', links: { '/contact': 'Contact' }, site: { phone: '555-0100', email: 'school@example.org' } };
-const BAD = /MEDIA:|data:\w+\/|\/root\b|\/var\/|hermes|LINKS|\bGAP\b/i;
 
 const listen = async (t, server) => {
   server.listen(0, '127.0.0.1');
@@ -29,34 +29,6 @@ const chunk = (content, finish_reason = null, extra = {}) => `data: ${JSON.strin
 const DONE = 'data: [DONE]\n\n';
 const REPLY = [chunk('We open '), chunk('at 7:30, très '), chunk('tôt.\nLINKS: '), chunk('/contact')];
 const hermes = async (t, handler) => createHermes({ hermesUrl: await listen(t, createServer(handler)), hermesKey: 'test-key' });
-
-test('nothing forbidden is sent early, however the reply is cut into pieces', () => {
-  const replies = [
-    'Yes, we do.\n\nCall us.\nLINKS: /contact GAP', 'Yes. LINKS: none', 'Yes.LINKS: none GAP', 'Sure.\n**LINKS:** none', 'We do not say.\nGAP\nLINKS: none',
-    'See MEDIA:/root/x.png now\nLINKS: none', 'A picture data:image/png;base64,AAAA here\nLINKS: none', 'Files in /root and more\nLINKS: none',
-    'Look at /var/lib/x now\nLINKS: none', 'I run on Hermes today\nLINKS: none', 'I am HERMES\nLINKS: none', '  "hermes" is me\nLINKS: none',
-    'One.\nLINKS: none GAP\nTwo.\nLINKS: none', 'Links: /contact GAP', 'media:x', 'Yes.\nLINKS none', 'Yes.\nLINKS : none'
-  ];
-  for (const text of replies) {
-    const splits = [[...text]];
-    for (let i = 0; i <= text.length; i += 1) for (let j = i; j <= text.length; j += 1) splits.push([text.slice(0, i), text.slice(i, j), text.slice(j)]);
-    const reply = readReply(text);
-    for (const pieces of splits) {
-      let shown = '';
-      const guard = createStreamGuard((piece) => { shown += piece; assert.doesNotMatch(shown, BAD, JSON.stringify(pieces)); });
-      pieces.forEach(guard);
-      assert.ok(text.trim().startsWith(shown), JSON.stringify(pieces));
-      if (reply && !reply.answer.endsWith('**')) assert.ok(reply.answer.startsWith(shown), JSON.stringify(pieces));
-    }
-  }
-});
-
-test('ordinary text is passed on while it is being written', () => {
-  const shown = [];
-  const guard = createStreamGuard((piece) => shown.push(piece));
-  ['Tuition', ' is $650', ' a month', '.\nLINKS', ': none'].forEach(guard);
-  assert.deepEqual(shown, ['Tuition is', ' $650 a', ' month.']);
-});
 
 test('the event stream is read correctly wherever the bytes are cut', async () => {
   const usage = { prompt_tokens: 5, completion_tokens: 7 };
@@ -83,14 +55,16 @@ test('a run that fails halfway is a failure, and its error text is not shown', a
   }
 });
 
-test('a streamed answer arrives in pieces and ends with the same answer as without streaming', async (t) => {
+test('NDJSON sends headers early and only the validated answer, matching plain JSON', async (t) => {
   let sent;
-  let more;
+  const { promise: finish, resolve: more } = Promise.withResolvers();
+  const { promise: started, resolve: streaming } = Promise.withResolvers();
   const model = await hermes(t, async (request, response) => {
     sent = JSON.parse(await new Response(request).text());
     if (!sent.stream) return response.end(JSON.stringify({ choices: [{ message: { content: 'We open at 7:30, très tôt.\nLINKS: /contact' } }] }));
     response.write(REPLY[0] + REPLY[1]);
-    await new Promise((resolve) => { more = resolve; });
+    streaming();
+    await finish;
     response.end(REPLY[2] + REPLY[3] + chunk(null, 'stop') + DONE);
   });
   const { ask, logs } = await start(t, model);
@@ -100,12 +74,10 @@ test('a streamed answer arrives in pieces and ends with the same answer as witho
 
   const response = await ask();
   assert.deepEqual(['content-type', 'cache-control', 'x-accel-buffering'].map((name) => response.headers.get(name)), ['application/x-ndjson', 'no-store', 'no']);
-  let body = '';
-  for await (const piece of response.body.pipeThrough(new TextDecoderStream())) { body += piece; more(); } // the rest is written only after the first piece got here
-  const parts = body.trimEnd().split('\n').map((line) => JSON.parse(line));
-  assert.deepEqual(parts.pop(), { done: true, ...plain });
-  assert.ok(parts.length > 0 && parts.every(({ text }) => typeof text === 'string'));
-  assert.ok(plain.answer.startsWith(parts.map(({ text }) => text).join('')));
+  await started;
+  assert.equal(sent.stream, true);
+  more();
+  assert.deepEqual(await lines(response), [{ done: true, ...plain }]);
   assert.equal(logs.length, 2);
 });
 
@@ -115,6 +87,7 @@ test('a reply that turns bad after good text ends with the standard answer', asy
     return { text: 'I can help. My files are in /root and more text.\nLINKS: none', usage: {} };
   });
   const parts = await lines(await ask());
+  assert.equal(parts.length, 1);
   assert.match(parts.at(-1).answer, /^I can't help with that here/);
   assert.doesNotMatch(JSON.stringify(parts), /root|more/);
   assert.equal(logs[0].stop, 'blocked');
@@ -137,6 +110,7 @@ test('a failure while streaming ends with an error line and hides the chat for a
   const response = await ask();
   assert.equal(response.status, 200);
   const parts = await lines(response);
+  assert.equal(parts.length, 1);
   assert.deepEqual(Object.keys(parts.at(-1)), ['error']);
   assert.match(parts.at(-1).error, /555-0100/);
   assert.equal(logs[0].stop, 'failed');
@@ -148,11 +122,12 @@ test('a failure while streaming ends with an error line and hides the chat for a
 test('a visitor who leaves stops the model call and does not switch the chat off for others', async (t) => {
   let stopped;
   const upstreamClosed = new Promise((resolve) => { stopped = resolve; });
-  const model = await hermes(t, (request, response) => { response.on('close', stopped); response.write(REPLY[0] + REPLY[1]); });
+  const { promise: started, resolve: streaming } = Promise.withResolvers();
+  const model = await hermes(t, (request, response) => { response.on('close', stopped); response.write(REPLY[0] + REPLY[1]); streaming(); });
   const { ask, logs, status } = await start(t, model);
   const visitor = new AbortController();
-  const response = await ask({}, { signal: visitor.signal });
-  await response.body.getReader().read();
+  await ask({}, { signal: visitor.signal });
+  await started;
   visitor.abort();
   await upstreamClosed;
   await new Promise((resolve) => setTimeout(resolve, 20));

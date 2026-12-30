@@ -315,13 +315,16 @@ try {
       await shot('1-starters');
       assert.ok(await page.$eval('.school-chat-log', (log) => log.scrollHeight <= log.clientHeight), 'every starter question shows without scrolling');
       let finish;
+      const { promise: waiting, resolve: started } = Promise.withResolvers();
       chat = (res) => {
-        start(res).write(JSON.stringify({ text: 'Yes! Tours are on Mondays and Tuesdays between 2:00pm and' }) + '\n');
-        finish = () => res.end(JSON.stringify({ done: true, answer: 'Yes! Tours are on Mondays and Tuesdays between 2:00pm and 3:00pm, by appointment.', links: [TOUR, { href: '/admissions', label: 'Admissions' }] }) + '\n');
+        start(res).flushHeaders();
+        finish = () => res.end(JSON.stringify({ done: true, answer: 'You can request a tour below. The school will reply with available times.', links: [TOUR, { href: '/admissions', label: 'Admissions' }] }) + '\n');
+        started();
       };
       await page.click('.school-chat-starters button:last-child');
-      await waitText('2:00pm');
-      await shot('2-mid-stream');
+      await waiting;
+      await waitText('One moment…');
+      await shot('2-waiting');
       finish();
       await answered();
       await shot('3-answer');

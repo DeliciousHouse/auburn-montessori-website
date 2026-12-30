@@ -126,30 +126,6 @@ export function readReply(text) {
   return { answer, links: links.split(/[\s,]+/), gap: /\bGAP\b/.test(text) };
 }
 
-// Passes on only what is safe to show while the rest is still being written. Nothing we look for contains a space, so the
-// last word waits until a space follows it, and everything stops for good at the first word that must not be shown.
-export function createStreamGuard(onText) {
-  let waiting = '';
-  let started = false;
-  let stopped = false;
-  return (text) => {
-    if (stopped) return;
-    waiting += text;
-    if (!/\s/.test(text)) return;
-    const end = waiting.search(/\s+\S*$/);
-    const words = waiting.slice(0, end).split(/(\s+)/);
-    waiting = waiting.slice(end);
-    const bad = words.findIndex((word) => LEAK.test(word) || /links:/i.test(word) || /\b(?:LINKS|GAP)\b/.test(word));
-    if (bad >= 0) { stopped = true; words.length = bad; }
-    let safe = words.join('');
-    if (stopped) safe = safe.trimEnd();
-    if (!started) safe = safe.trimStart();
-    if (!safe) return;
-    started = true;
-    onText(safe);
-  };
-}
-
 const EMAIL = /^[\w!#$%&'*+/=?^`{|}~-]+(?:\.[\w!#$%&'*+/=?^`{|}~-]+)*@[a-z\d](?:[a-z\d-]*[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]*[a-z\d])?)+$/i;
 // Same rule as in src/components/SchoolChat.astro. Digits are counted separately.
 const PHONE = /^[+\d\s().,/\p{Pd}]+(?:(?:ext(?:ension)?|x)\.?\s*\d{1,6})?$/iu;
@@ -268,7 +244,7 @@ export function createApp({
 
   const tourReady = () => Boolean(tour?.ready()) && tourCap.left() > 0;
 
-  async function ask(messages, session, { onText, signal } = {}) {
+  async function ask(messages, session, signal) {
     const start = Date.now();
     const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full' });
     // Hermes keeps its own history, so personal details come out before anything is sent.
@@ -276,10 +252,11 @@ export function createApp({
     const question = safe.at(-1).content;
     let completion;
     try {
+      // Keep the upstream stream cancellable, but never publish text before readReply checks the whole answer.
       completion = await model([
         { role: 'system', content: system }, ...safe.slice(0, -1),
         { role: 'user', content: `<today>${today}</today>\n<question>${question}</question>` }
-      ], onText && { onText: createStreamGuard(onText), signal });
+      ], signal && { onText: () => {}, signal });
     } catch (error) {
       if (signal?.aborted) throw error; // the visitor left; nothing is wrong with the chat
       retryAt = now() + MODEL_RETRY_DELAY;
@@ -363,7 +340,7 @@ export function createApp({
         'content-type': 'application/x-ndjson', 'cache-control': 'no-store', 'x-accel-buffering': 'no', 'x-content-type-options': 'nosniff'
       });
       response.flushHeaders();
-      line({ done: true, ...await ask(messages, session, { onText: (text) => line({ text }), signal: left.signal }) });
+      line({ done: true, ...await ask(messages, session, left.signal) });
       response.end();
     } catch (error) {
       if (left.signal.aborted) return; // nobody is there to read an answer
