@@ -72,6 +72,17 @@ jobs:
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:sha-${{ github.sha }}
 
+      - name: Build and push the chat
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: chat/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ${{ env.IMAGE }}:chat-latest
+            ${{ env.IMAGE }}:chat-sha-${{ github.sha }}
+
   deploy:
     needs: build-and-push
     runs-on: self-hosted

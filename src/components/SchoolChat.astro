@@ -1,0 +1,115 @@
+---
+import site from '../data/site.json';
+---
+
+<div id="school-chat" class="school-chat" hidden data-phone={site.phone} data-email={site.email}>
+  <button type="button" class="btn btn-primary shadow-md" aria-expanded="false" aria-controls="school-chat-panel">Ask a question</button>
+  <section id="school-chat-panel" class="school-chat-panel" aria-label="Ask about the school" hidden>
+    <header>
+      <h2>Ask about the school</h2>
+      <button type="button" class="school-chat-close" aria-label="Close chat">×</button>
+    </header>
+    <div class="school-chat-log" role="log" tabindex="0" aria-label="Conversation">
+      <p class="from-school">Hi! I'm an automated assistant. Ask me about programs, fees, hours, admissions or the handbook.</p>
+    </div>
+    <form>
+      <label class="sr-only" for="school-chat-question">Your question</label>
+      <input id="school-chat-question" name="question" type="text" maxlength="500" autocomplete="off" required placeholder="Type your question" />
+      <button class="btn btn-primary btn-sm" type="submit">Send</button>
+    </form>
+    <p class="school-chat-note">Answers come from AI and can be wrong, so check anything important with the school. Please don't share details about your child. <a href="/privacy#chat">Privacy</a></p>
+  </section>
+</div>
+
+<script>
+  type Message = { role: 'user' | 'assistant'; content: string };
+  const root = document.getElementById('school-chat');
+  const open = root?.querySelector<HTMLButtonElement>(':scope > button');
+  const panel = root?.querySelector<HTMLElement>('section');
+  const log = root?.querySelector<HTMLElement>('.school-chat-log');
+  const form = root?.querySelector('form');
+
+  if (root && open && panel && log && form) {
+    const input = form.elements.namedItem('question') as HTMLInputElement;
+    const send = form.querySelector('button') as HTMLButtonElement;
+    const session = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('');
+    let history: Message[] = [];
+
+    // Show the button only when the chat can answer.
+    fetch('/api/chat').then((r) => (r.ok ? r.json() : null)).then((status) => { root.hidden = status?.ready !== true; }).catch(() => {});
+
+    const toggle = (show: boolean) => {
+      panel.hidden = !show;
+      open.hidden = show;
+      open.setAttribute('aria-expanded', String(show));
+      (show ? input : open).focus();
+    };
+    open.addEventListener('click', () => toggle(true));
+    root.querySelector('.school-chat-close')?.addEventListener('click', () => toggle(false));
+    panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') toggle(false); });
+
+    const say = (text: string, from: 'visitor' | 'school') => {
+      const line = document.createElement('p');
+      line.className = `from-${from}`;
+      line.textContent = text;
+      log.append(line);
+      log.scrollTop = log.scrollHeight;
+      return line;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question || send.disabled) return;
+      say(question, 'visitor');
+      input.value = '';
+      send.disabled = true;
+      const reply = say('One moment…', 'school');
+      const messages: Message[] = [...history, { role: 'user', content: question }];
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ session, messages }),
+          signal: AbortSignal.timeout(70_000)
+        });
+        const data = await response.json();
+        reply.textContent = response.ok ? data.answer : data.error;
+        if (response.ok) {
+          history = [...messages, { role: 'assistant' as const, content: String(data.answer).slice(0, 2000) }].slice(-8);
+          for (const { href, label } of data.links ?? []) {
+            if (!/^\/[a-z]/.test(href)) continue;
+            const link = document.createElement('a');
+            link.href = href;
+            link.textContent = label;
+            reply.append(link);
+          }
+        }
+      } catch {
+        reply.textContent = `Sorry, that didn't go through. Please call the school at ${root.dataset.phone} or email ${root.dataset.email}.`;
+      }
+      send.disabled = false;
+      log.scrollTop = log.scrollHeight;
+    });
+  }
+</script>
+
+<style is:global>
+  .school-chat { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; }
+  .school-chat-panel { display: flex; flex-direction: column; width: min(24rem, calc(100vw - 2rem)); height: min(32rem, calc(100dvh - 2rem)); overflow: hidden; border: 1px solid var(--color-border); border-radius: 0.75rem; background: #fff; box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); }
+  .school-chat[hidden], .school-chat [hidden] { display: none; }
+  .school-chat-panel header { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.5rem 0.5rem 1rem; border-bottom: 1px solid var(--color-border); }
+  .school-chat-panel h2 { font-size: 1rem; font-weight: 700; color: var(--color-text); }
+  .school-chat-close { width: 2.75rem; height: 2.75rem; border-radius: 0.5rem; font-size: 1.5rem; line-height: 1; color: var(--color-text-muted); cursor: pointer; }
+  .school-chat-log { flex: 1; overflow-y: auto; padding: 1rem; }
+  .school-chat-log p { width: fit-content; max-width: 88%; margin-bottom: 0.625rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; font-size: 0.9375rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .school-chat-log .from-school { background: var(--color-neutral-100); color: var(--color-text); }
+  .school-chat-log .from-visitor { margin-left: auto; background: var(--color-primary-light); color: var(--color-text); }
+  .school-chat-log a { display: block; padding-top: 0.5rem; font-weight: 600; text-decoration: underline; color: var(--color-primary); }
+  .school-chat form { display: flex; gap: 0.5rem; padding: 0.75rem 1rem 0.5rem; border-top: 1px solid var(--color-border); }
+  .school-chat input { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-500); border-radius: 0.5rem; font-size: 1rem; }
+  .school-chat-note { padding: 0 1rem 0.75rem; font-size: 0.75rem; line-height: 1.4; color: var(--color-text-muted); }
+  .school-chat-note a { text-decoration: underline; }
+  body:has(.school-chat:not([hidden])) .back-to-top { bottom: 5rem; }
+  @media print { .school-chat { display: none; } }
+</style>

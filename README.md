@@ -74,6 +74,18 @@ Remove `public/inquiry-contact.json` when finished and before a local build: Ast
 
 To roll back, revert the site commit on `main` through the normal review/deploy process. After the reverted image and Compose configuration are running, verify that the previous tour and general-inquiry routing is restored without sending email or submitting a tour. The runtime file can remain outside the checkout; the reverted configuration no longer mounts it.
 
+### School chat
+
+`chat/` is a small service that answers visitors' questions with Claude. It knows only the public files in `src/data/` and `chat/calendar.md`, has no tools, and stores nothing except this month's spending. nginx passes `/api/chat` to it. The website runs normally when it is down, and the "Ask a question" button only appears when it can answer.
+
+On the VPS, create `/var/lib/auburn-montessori-website/chat/config.json` (owner uid 1000, mode 400), then run `docker compose restart chat`:
+
+```json
+{ "anthropicApiKey": "...", "monthlyCapUsd": 5, "langfuse": { "baseUrl": "https://...", "publicKey": "...", "secretKey": "..." } }
+```
+
+Limits: 500 characters a question, 20 questions an hour per visitor, and the monthly cap. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
+
 ### One-time VPS setup
 
 1. **Install Docker and the Compose plugin** (e.g. Docker Engine + `docker compose` v2).
