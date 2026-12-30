@@ -27,6 +27,8 @@ npm run dev
 
 Dev server runs on `http://localhost:4321` by default.
 
+For performance checks, see the [mobile Lighthouse workflow](docs/perf/lighthouse-baseline.md) and the [Fees & Hours font-shift comparison](docs/perf/fees-font-cls.md).
+
 Before committing, run `npm run build` to confirm the site builds. For type checking, install `@astrojs/check` and `typescript` and run `npm run check`.
 
 To test sitemap/canonical behavior locally:
