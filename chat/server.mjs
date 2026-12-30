@@ -11,6 +11,7 @@ const MAX_TURNS = 9; // messages sent along, the new question included
 const PER_HOUR = 20; // questions per visitor address
 const PER_DAY = 200; // questions from everyone together
 const HOUR = 3_600_000;
+const MODEL_RETRY_DELAY = 60_000;
 
 export function cleanMessages(value) {
   if (!Array.isArray(value) || value.length === 0 || value.length > MAX_TURNS || value.length % 2 === 0) return null;
@@ -102,9 +103,10 @@ function trace(config, { session, question, answer, usage, start, stop }) {
   }).then((r) => { if (!r.ok) console.error('langfuse', r.status); }, (error) => console.error('langfuse', error.name));
 }
 
-export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), allow = createLimiter(), langfuse, log = trace }) {
+export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), allow = createLimiter(), langfuse, log = trace, now = Date.now }) {
   const { system, links, site } = knowledge;
   const school = `Please call the school at ${site.phone} or email ${site.email}.`;
+  let retryAt = 0;
 
   async function ask(messages, session) {
     const start = Date.now();
@@ -112,10 +114,18 @@ export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), all
     // Hermes keeps its own history, so personal details come out before anything is sent.
     const safe = messages.map(({ role, content }) => ({ role, content: redact(content) }));
     const question = safe.at(-1).content;
-    const { text, usage } = await model([
-      { role: 'system', content: system }, ...safe.slice(0, -1),
-      { role: 'user', content: `<today>${today}</today>\n<question>${question}</question>` }
-    ]);
+    let completion;
+    try {
+      completion = await model([
+        { role: 'system', content: system }, ...safe.slice(0, -1),
+        { role: 'user', content: `<today>${today}</today>\n<question>${question}</question>` }
+      ]);
+    } catch (error) {
+      retryAt = now() + MODEL_RETRY_DELAY;
+      throw error;
+    }
+    retryAt = 0;
+    const { text, usage } = completion;
     const reply = readReply(text);
     const paths = [...new Set(reply?.links)].filter((path) => Object.hasOwn(links, path)).slice(0, 2);
     const result = {
@@ -133,7 +143,7 @@ export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), all
     };
     try {
       if (request.url !== '/api/chat') return send(404, { error: 'Not found' });
-      if (request.method === 'GET') return send(200, { ready: Boolean(model) && cap.left() > 0 });
+      if (request.method === 'GET') return send(200, { ready: Boolean(model) && cap.left() > 0 && now() >= retryAt });
       if (request.method !== 'POST') return send(405, { error: 'Not allowed' });
       if (!request.headers['content-type']?.startsWith('application/json')) return send(415, { error: 'Send JSON' });
       if (!model || cap.left() <= 0) return send(503, { error: `The chat is resting right now. ${school}` });

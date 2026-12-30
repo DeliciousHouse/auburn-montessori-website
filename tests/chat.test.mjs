@@ -9,11 +9,11 @@ import { cleanMessages, createApp, createDailyCap, createLimiter, readReply, red
 const data = new URL('../src/data/', import.meta.url);
 const knowledge = loadKnowledge(data);
 
-async function start({ reply = { answer: 'Tuition is $650.', links: ['/fees-hours', 'https://evil.example', '/fees-hours'] }, text = `${reply.answer}\nLINKS: ${reply.links?.join(' ')}`, perDay = 200, limit = 20, model } = {}) {
+async function start({ reply = { answer: 'Tuition is $650.', links: ['/fees-hours', 'https://evil.example', '/fees-hours'] }, text = `${reply.answer}\nLINKS: ${reply.links?.join(' ')}`, perDay = 200, limit = 20, model, now } = {}) {
   const calls = [];
   const logs = [];
   const fake = async (messages) => { calls.push(messages); if (reply instanceof Error) throw reply; return { text, usage: {} }; };
-  const app = createApp({ model: model === undefined ? fake : model, knowledge, cap: createDailyCap(perDay), allow: createLimiter(limit), log: async (_, entry) => logs.push(entry) });
+  const app = createApp({ model: model === undefined ? fake : model, knowledge, cap: createDailyCap(perDay), allow: createLimiter(limit), log: async (_, entry) => logs.push(entry), now });
   await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${app.address().port}/api/chat`;
   const ask = (messages = [{ role: 'user', content: 'How much is part time?' }], headers = {}) =>
@@ -80,6 +80,29 @@ test('one visitor hitting the limit does not block another', async (t) => {
   assert.equal((await ask(undefined, { 'x-real-ip': '203.0.113.1' })).status, 200);
   assert.equal((await ask(undefined, { 'x-real-ip': '203.0.113.1' })).status, 429);
   assert.equal((await ask(undefined, { 'x-real-ip': '203.0.113.2' })).status, 200);
+});
+
+test('readiness recovers after a cooldown or a successful reply without calling the model on GET', async (t) => {
+  let now = 0;
+  let attempts = 0;
+  const { app, url, ask } = await start({ now: () => now, model: async () => {
+    if (++attempts < 3) throw new Error('Hermes 503');
+    return { text: 'Classes start at 8.\nLINKS: none', usage: {} };
+  } });
+  t.after(() => app.close());
+  const ready = async () => (await (await fetch(url)).json()).ready;
+
+  assert.equal(await ready(), true);
+  assert.equal((await ask()).status, 502);
+  now = 59_999;
+  assert.equal(await ready(), false);
+  now = 60_000;
+  assert.equal(await ready(), true);
+  assert.equal((await ask()).status, 502);
+  assert.equal(await ready(), false);
+  assert.equal((await ask()).status, 200);
+  assert.equal(await ready(), true);
+  assert.equal(attempts, 3);
 });
 
 test('the chat switches itself off without a key or once the day is used up', async (t) => {

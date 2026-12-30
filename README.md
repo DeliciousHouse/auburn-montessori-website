@@ -2,7 +2,7 @@
 
 Static marketing + parent information site for Auburn Montessori School - The Children's House.
 
-- Static build (Astro + Tailwind), no login, no database, no backend API
+- Static build (Astro + Tailwind), no login or database; optional chat service
 - Mobile-first responsive, accessible, fast
 - Content is kept in editable JSON files under `src/data/`
 
@@ -78,9 +78,9 @@ To roll back, revert the site commit on `main` through the normal review/deploy 
 
 ### School chat
 
-`chat/` is a small service that answers visitors' questions through a Hermes agent on the same server. It knows only the public files in `src/data/` and `chat/calendar.md`. nginx passes `/api/chat` to it. The website runs normally when it is down, and the "Ask a question" button only appears when it can answer.
+`chat/` is a small service that answers visitors' questions through a Hermes agent on the same server. Its school reference material comes from the public files in `src/data/` and `chat/calendar.md`. nginx passes `/api/chat` to it. The website runs without the chat service.
 
-The agent is the Hermes profile `school-chat`, run by `auburn-school-chat.service` on the VPS. It has no tools, plugins or memory, and listens only on the Docker network. Keep it that way: strangers type into it.
+Use the dedicated Hermes profile `school-chat` with no tools, plugins or memory, reachable only from the Docker network. These are requirements for the VPS setup, not guarantees enforced by the website.
 
 The service reads `/var/lib/auburn-montessori-website/chat/config.json` (owner uid 1000, mode 400). After changing it, run `docker compose restart chat`:
 
@@ -88,7 +88,9 @@ The service reads `/var/lib/auburn-montessori-website/chat/config.json` (owner u
 { "hermesUrl": "http://<docker gateway>:<port>", "hermesKey": "...", "langfuse": { "baseUrl": "https://...", "publicKey": "...", "secretKey": "..." } }
 ```
 
-Limits: 500 characters a question, 20 questions an hour per visitor, and 200 a day in total. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
+The page shows "Ask a question" if `GET /api/chat` reports `ready: true` on page load. Readiness requires a configured model and remaining daily capacity. A failed model request hides the button on new page loads for one minute, or until a model request succeeds. The check does not call the model, so it cannot detect an outage before a request fails or confirm recovery when the minute expires.
+
+Limits: 500 characters per question, 20 questions per hour per visitor address, and 200 model requests per UTC day across all visitors. The counters are in memory and reset when the chat service restarts. To turn the chat off, remove the file and restart the service. When `public/documents/calendar.pdf` changes, update `chat/calendar.md` too; a test checks this.
 
 ### One-time VPS setup
 

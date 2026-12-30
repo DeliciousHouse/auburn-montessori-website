@@ -35,7 +35,7 @@ import site from '../data/site.json';
     const session = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('');
     let history: Message[] = [];
 
-    // Show the button only when the chat can answer.
+    // Check availability on page load without sending a question.
     fetch('/api/chat').then((r) => (r.ok ? r.json() : null)).then((status) => { root.hidden = status?.ready !== true; }).catch(() => {});
 
     const toggle = (show: boolean) => {
