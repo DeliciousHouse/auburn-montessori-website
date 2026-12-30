@@ -1,5 +1,6 @@
 # build output
 dist/
+public/inquiry-contact.json
 perf-results/
 
 # generated types

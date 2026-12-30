@@ -25,7 +25,7 @@ const faqEntries = [
   },
   {
     question: 'What is the best way to contact the school?',
-    answer: `Call ${siteInfo.phone} for immediate help or email ${siteInfo.email} for general questions and tour requests.`
+    answer: 'For general questions and tour requests, contact Assistant Director Emma Stevenson-Greer using the inquiry details on this page.'
   },
   {
     question: 'When can I schedule a tour?',
@@ -67,6 +67,18 @@ const faqSchema = buildFaqSchema(faqEntries);
           </div>
         </div>
 
+        <section id="general-inquiries" aria-labelledby="inquiry-heading">
+          <h2 id="inquiry-heading" class="text-sm font-bold" style="color: var(--color-neutral-900);">General inquiries and tours</h2>
+          <p class="mt-1 text-sm" style="color: var(--color-neutral-700);">Emma Stevenson-Greer, Assistant Director</p>
+          <p id="inquiry-status" class="mt-1 text-sm" role="status">Inquiry contact details require JavaScript.</p>
+          <noscript><p class="mt-1 text-sm">The tour form requires JavaScript. The official school contact is listed below.</p></noscript>
+          <div id="inquiry-links" hidden>
+            <a id="inquiry-email" class="mt-1 block text-sm font-semibold" style="overflow-wrap: anywhere;"></a>
+            <a id="inquiry-phone" class="mt-1 block text-sm font-semibold"></a>
+          </div>
+        </section>
+
+        <h2 class="text-sm font-bold" style="color: var(--color-neutral-900);">Official school contact</h2>
         <div class="contact-item">
           <div class="contact-icon"><Icon name="phone" size={20} /></div>
           <div>
@@ -146,7 +158,7 @@ const faqSchema = buildFaqSchema(faqEntries);
             <label for="tour-website">Leave blank</label>
             <input type="text" id="tour-website" name="website" tabindex="-1" autocomplete="off" />
           </div>
-          <button type="submit" class="btn btn-primary btn-icon">
+          <button type="submit" class="btn btn-primary btn-icon" disabled>
             <Icon name="mail" size={18} /> Send tour request via email
           </button>
         </form>
@@ -178,6 +190,7 @@ const faqSchema = buildFaqSchema(faqEntries);
           <div class="card card-body">
             <h3 class="text-sm font-bold" style="color: var(--color-text);">{entry.question}</h3>
             <p class="mt-2 text-sm" style="color: var(--color-neutral-700);">{entry.answer}</p>
+            {entry.question === 'What is the best way to contact the school?' && <a class="mt-2 inline-block text-sm font-semibold" href="#general-inquiries">General inquiry contact details</a>}
           </div>
         ))}
       </div>
@@ -203,9 +216,17 @@ const faqSchema = buildFaqSchema(faqEntries);
   </div>
 </Layout>
 
-<script define:vars={{ siteEmail: site.email }}>
-  const form = document.getElementById('tour-request-form');
-  if (form) {
+<script>
+  import { loadContact, tourMailto } from '../lib/inquiry-contact.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('#tour-request-form');
+  const status = document.getElementById('inquiry-status');
+  const links = document.getElementById('inquiry-links');
+  const emailLink = document.querySelector<HTMLAnchorElement>('#inquiry-email');
+  const phoneLink = document.querySelector<HTMLAnchorElement>('#inquiry-phone');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (form && status && links && emailLink && phoneLink && submit) {
+    status.textContent = 'Loading inquiry contact details…';
     const childDobInput = form.querySelector('#tour-child-dob');
     if (childDobInput instanceof HTMLInputElement) {
       childDobInput.addEventListener('input', () => {
@@ -218,34 +239,34 @@ const faqSchema = buildFaqSchema(faqEntries);
       });
     }
 
+    let contact: Awaited<ReturnType<typeof loadContact>> = null;
+    loadContact().then((loaded) => {
+      contact = loaded;
+      if (loaded) {
+        emailLink.textContent = loaded.email;
+        emailLink.href = `mailto:${loaded.email}`;
+        phoneLink.textContent = loaded.phone;
+        phoneLink.href = `tel:${loaded.phone}`;
+        links.hidden = false;
+        status.textContent = '';
+        submit.disabled = false;
+      } else {
+        status.textContent = 'Inquiry contact details are unavailable. Please try again later or use the official school contact below.';
+      }
+    });
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const honeypot = form.querySelector('input[name="website"]');
+      if (!contact) return;
+      const honeypot = form.querySelector<HTMLInputElement>('input[name="website"]');
       if (honeypot && (honeypot.value || '').trim() !== '') return;
 
-      const parentName = (form.querySelector('#tour-parent-name')?.value || '').trim();
-      const childName = (form.querySelector('#tour-child-name')?.value || '').trim();
-      const email = (form.querySelector('#tour-email')?.value || '').trim();
-      const phone = (form.querySelector('#tour-phone')?.value || '').trim();
-      const childDob = (form.querySelector('#tour-child-dob')?.value || '').trim();
-      const message = (form.querySelector('#tour-message')?.value || '').trim();
-
-      const subject = encodeURIComponent(`Tour request – ${parentName || 'Auburn Montessori School'}`);
-      const lines = [
-        "I would like to schedule a tour of Auburn Montessori School - The Children's House.",
-        'Available tour times: Mondays and Tuesdays between 2:00pm and 3:00pm',
-        'If these times do not work for us, we will include an alternate time in the message.',
-        '',
-        'Parent/Guardian Name: ' + parentName,
-        'Child\'s Name: ' + childName,
-        'Email: ' + email,
-        'Phone: ' + phone,
-        childDob ? 'Child\'s Date of Birth: ' + childDob : '',
-        message ? '\nMessage:\n' + message : ''
-      ];
-      const body = encodeURIComponent(lines.filter(Boolean).join('\n'));
-      const mailto = `mailto:${siteEmail}?subject=${subject}&body=${body}`;
-      window.location.href = mailto;
+      const value = (selector: string) => (form.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)?.value || '').trim();
+      window.location.href = tourMailto(contact, {
+        parentName: value('#tour-parent-name'), childName: value('#tour-child-name'),
+        email: value('#tour-email'), phone: value('#tour-phone'),
+        childDob: value('#tour-child-dob'), message: value('#tour-message')
+      });
     });
   }
 </script>

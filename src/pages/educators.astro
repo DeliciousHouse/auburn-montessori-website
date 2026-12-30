@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import educatorsData from '../data/educators.json';
-import site from '../data/site.json';
 import { Picture } from 'astro:assets';
 import { getRasterImage } from '../lib/rasterImages';
 import ExternalLink from '../components/ExternalLink.astro';
@@ -51,9 +50,7 @@ const getInitials = (name: string) =>
   <div class="section-band">
     <div class="container-page">
       <p class="text-sm" style="color: var(--color-neutral-600);">
-        For questions about our staff or programs, contact the school at
-        <a class="font-semibold" href={`mailto:${site.email}`}>{site.email}</a> or
-        <a class="font-semibold" href={`tel:${site.phone}`}>{site.phone}</a>.
+        For questions about our staff or programs, <a class="font-semibold" href="/contact#general-inquiries">contact our Assistant Director</a>.
       </p>
 
       {leadership.length > 0 && (
