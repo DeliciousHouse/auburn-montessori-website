@@ -177,7 +177,10 @@ const tourFields = [
       starters.remove();
       focusView();
       say(question, 'visitor');
-      const draft = say('One moment…', 'school');
+      // Typing dots to look at; screen readers get the words.
+      const draft = say('', 'school');
+      draft.innerHTML = '<span class="sr-only">One moment…</span><span class="school-chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+      toEnd();
       const messages: Message[] = [...history, { role: 'user', content: question }];
       let started = false;
       let data: Reply = {};
@@ -333,6 +336,14 @@ const tourFields = [
   .school-chat-log p { width: fit-content; max-width: 88%; margin-bottom: 0.625rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; font-size: 0.9375rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .school-chat-log .from-school { background: var(--color-neutral-100); color: var(--color-text); }
   .school-chat-log .from-visitor { margin-left: auto; background: var(--color-primary-light); color: var(--color-text); }
+  .school-chat-dots { display: flex; align-items: center; gap: 0.3rem; height: 1.40625rem; }
+  .school-chat-dots i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-text-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .school-chat-dots i { animation: school-chat-dot 1.2s ease-in-out infinite; }
+    .school-chat-dots i:nth-child(2) { animation-delay: -1.05s; }
+    .school-chat-dots i:nth-child(3) { animation-delay: -0.9s; }
+  }
+  @keyframes school-chat-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-0.25rem); } }
   .school-chat-log a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: underline; color: var(--color-primary); }
   .school-chat-log p .btn { display: flex; margin: 0.5rem 0 0.25rem; padding-inline: 0.75rem; overflow-wrap: normal; }
   .school-chat-starters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
