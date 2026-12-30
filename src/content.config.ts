@@ -9,7 +9,8 @@ const blog = defineCollection({
     description: z.string().max(160),
     pubDate: z.coerce.date(),
     image: image().optional(),
-    imageAlt: z.string().optional()
+    imageAlt: z.string().optional(),
+    imageIsAi: z.boolean().optional()
   }).refine((post) => !post.image || post.imageAlt, 'A post with an image needs imageAlt')
 });
 
