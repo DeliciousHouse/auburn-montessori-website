@@ -49,7 +49,7 @@ export function createDailyCap(limit, now = () => new Date()) {
     const day = now().toISOString().slice(0, 10);
     return state.day === day ? state : (state = { day, used: 0 });
   };
-  return { left: () => limit - current().used, use: () => { current().used += 1; } };
+  return { left: () => limit - current().used, take: () => current().used < limit && Boolean(current().used += 1) };
 }
 
 // The Hermes profile "school-chat" on the same server: no tools, no memory, nothing to go on but this text.
@@ -106,13 +106,12 @@ export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), all
   const { system, links, site } = knowledge;
   const school = `Please call the school at ${site.phone} or email ${site.email}.`;
 
-  async function ask(messages, session, settle) {
+  async function ask(messages, session) {
     const start = Date.now();
     const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full' });
     // Hermes keeps its own history, so personal details come out before anything is sent.
     const safe = messages.map(({ role, content }) => ({ role, content: redact(content) }));
     const question = safe.at(-1).content;
-    cap.use();
     const { text, usage } = await model([
       { role: 'system', content: system }, ...safe.slice(0, -1),
       { role: 'user', content: `<today>${today}</today>\n<question>${question}</question>` }
@@ -151,9 +150,9 @@ export function createApp({ model, knowledge, cap = createDailyCap(PER_DAY), all
         return send(429, { error: `That's a lot of questions in one hour. ${school}` });
       }
       const session = /^[\w-]{8,64}$/.test(input.session) ? input.session : 'none';
-      const settle = budget.reserve(REQUEST_RESERVE);
-      if (!settle) return send(503, resting);
-      return send(200, await ask(messages, session, settle));
+      // Checked and counted in one step, so questions arriving together cannot pass the limit.
+      if (!cap.take()) return send(503, { error: `The chat is resting right now. ${school}` });
+      return send(200, await ask(messages, session));
     } catch (error) {
       console.error('chat', /^Hermes \d+$/.test(error.message) ? error.message : error.name);
       if (!response.headersSent) send(502, { error: `Something went wrong. ${school}` });

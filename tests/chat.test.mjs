@@ -94,11 +94,19 @@ test('the chat switches itself off without a key or once the day is used up', as
   assert.equal((await busy.ask()).status, 503);
 });
 
+test('questions arriving together cannot pass the daily limit', async (t) => {
+  const { app, ask, calls } = await start({ perDay: 2 });
+  t.after(() => app.close());
+  const statuses = await Promise.all(Array.from({ length: 6 }, () => ask().then(({ status }) => status)));
+  assert.deepEqual(statuses.sort(), [200, 200, 503, 503, 503, 503]);
+  assert.equal(calls.length, 2);
+});
+
 test('the daily count starts over the next day', () => {
   let date = new Date('2027-01-31T12:00:00Z');
   const cap = createDailyCap(1, () => date);
-  cap.use();
-  assert.equal(cap.left(), 0);
+  assert.equal(cap.take(), true);
+  assert.equal(cap.take(), false);
   date = new Date('2027-02-01T12:00:00Z');
   assert.equal(cap.left(), 1);
 });
